@@ -1,0 +1,32 @@
+[
+  {
+    "firm_id": "F001",
+    "firm_name": "ABC Tax Consultants",
+    "city": "Hyderabad",
+    "email": "contact1@example.com"
+  },
+  {
+    "firm_id": "F002",
+    "firm_name": "Bright Tax Services",
+    "city": "Bengaluru",
+    "email": "contact2@example.com"
+  },
+  {
+    "firm_id": "F003",
+    "firm_name": "Smart Accounts",
+    "city": "Chennai",
+    "email": "contact3@example.com"
+  },
+  {
+    "firm_id": "F004",
+    "firm_name": "Prime Financial Advisors",
+    "city": "Mumbai",
+    "email": "contact4@example.com"
+  },
+  {
+    "firm_id": "F005",
+    "firm_name": "TrustTax Associates",
+    "city": "Pune",
+    "email": "contact5@example.com"
+  }
+]

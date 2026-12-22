@@ -1,0 +1,1642 @@
+[
+  {
+    "approval_id": "A0001",
+    "user_id": "U003",
+    "followup_id": "FU0001",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0002",
+    "user_id": "U008",
+    "followup_id": "FU0002",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0003",
+    "user_id": "U007",
+    "followup_id": "FU0003",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0004",
+    "user_id": "U002",
+    "followup_id": "FU0004",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0005",
+    "user_id": "U001",
+    "followup_id": "FU0005",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0006",
+    "user_id": "U003",
+    "followup_id": "FU0006",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0007",
+    "user_id": "U005",
+    "followup_id": "FU0007",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0008",
+    "user_id": "U005",
+    "followup_id": "FU0008",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0009",
+    "user_id": "U014",
+    "followup_id": "FU0009",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0010",
+    "user_id": "U015",
+    "followup_id": "FU0010",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0011",
+    "user_id": "U004",
+    "followup_id": "FU0011",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0012",
+    "user_id": "U015",
+    "followup_id": "FU0012",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0013",
+    "user_id": "U015",
+    "followup_id": "FU0013",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0014",
+    "user_id": "U010",
+    "followup_id": "FU0014",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0015",
+    "user_id": "U008",
+    "followup_id": "FU0015",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0016",
+    "user_id": "U008",
+    "followup_id": "FU0016",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0017",
+    "user_id": "U007",
+    "followup_id": "FU0017",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0018",
+    "user_id": "U004",
+    "followup_id": "FU0018",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0019",
+    "user_id": "U002",
+    "followup_id": "FU0019",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0020",
+    "user_id": "U014",
+    "followup_id": "FU0020",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0021",
+    "user_id": "U013",
+    "followup_id": "FU0021",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0022",
+    "user_id": "U014",
+    "followup_id": "FU0022",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0023",
+    "user_id": "U015",
+    "followup_id": "FU0023",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0024",
+    "user_id": "U011",
+    "followup_id": "FU0024",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0025",
+    "user_id": "U015",
+    "followup_id": "FU0025",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0026",
+    "user_id": "U014",
+    "followup_id": "FU0026",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0027",
+    "user_id": "U013",
+    "followup_id": "FU0027",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0028",
+    "user_id": "U001",
+    "followup_id": "FU0028",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0029",
+    "user_id": "U002",
+    "followup_id": "FU0029",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0030",
+    "user_id": "U002",
+    "followup_id": "FU0030",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0031",
+    "user_id": "U008",
+    "followup_id": "FU0031",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0032",
+    "user_id": "U008",
+    "followup_id": "FU0032",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0033",
+    "user_id": "U006",
+    "followup_id": "FU0033",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0034",
+    "user_id": "U002",
+    "followup_id": "FU0034",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0035",
+    "user_id": "U003",
+    "followup_id": "FU0035",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0036",
+    "user_id": "U013",
+    "followup_id": "FU0036",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0037",
+    "user_id": "U011",
+    "followup_id": "FU0037",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0038",
+    "user_id": "U014",
+    "followup_id": "FU0038",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0039",
+    "user_id": "U008",
+    "followup_id": "FU0039",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0040",
+    "user_id": "U009",
+    "followup_id": "FU0040",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0041",
+    "user_id": "U005",
+    "followup_id": "FU0041",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0042",
+    "user_id": "U007",
+    "followup_id": "FU0042",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0043",
+    "user_id": "U008",
+    "followup_id": "FU0043",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0044",
+    "user_id": "U008",
+    "followup_id": "FU0044",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0045",
+    "user_id": "U007",
+    "followup_id": "FU0045",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0046",
+    "user_id": "U004",
+    "followup_id": "FU0046",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0047",
+    "user_id": "U006",
+    "followup_id": "FU0047",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0048",
+    "user_id": "U012",
+    "followup_id": "FU0048",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0049",
+    "user_id": "U010",
+    "followup_id": "FU0049",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0050",
+    "user_id": "U014",
+    "followup_id": "FU0050",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0051",
+    "user_id": "U013",
+    "followup_id": "FU0051",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0052",
+    "user_id": "U014",
+    "followup_id": "FU0052",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0053",
+    "user_id": "U013",
+    "followup_id": "FU0053",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0054",
+    "user_id": "U015",
+    "followup_id": "FU0054",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0055",
+    "user_id": "U004",
+    "followup_id": "FU0055",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0056",
+    "user_id": "U014",
+    "followup_id": "FU0056",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0057",
+    "user_id": "U011",
+    "followup_id": "FU0057",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0058",
+    "user_id": "U010",
+    "followup_id": "FU0058",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0059",
+    "user_id": "U014",
+    "followup_id": "FU0059",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0060",
+    "user_id": "U013",
+    "followup_id": "FU0060",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0061",
+    "user_id": "U015",
+    "followup_id": "FU0061",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0062",
+    "user_id": "U015",
+    "followup_id": "FU0062",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0063",
+    "user_id": "U009",
+    "followup_id": "FU0063",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0064",
+    "user_id": "U009",
+    "followup_id": "FU0064",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0065",
+    "user_id": "U009",
+    "followup_id": "FU0065",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0066",
+    "user_id": "U008",
+    "followup_id": "FU0066",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0067",
+    "user_id": "U006",
+    "followup_id": "FU0067",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0068",
+    "user_id": "U006",
+    "followup_id": "FU0068",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0069",
+    "user_id": "U010",
+    "followup_id": "FU0069",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0070",
+    "user_id": "U009",
+    "followup_id": "FU0070",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0071",
+    "user_id": "U008",
+    "followup_id": "FU0071",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0072",
+    "user_id": "U003",
+    "followup_id": "FU0072",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0073",
+    "user_id": "U013",
+    "followup_id": "FU0073",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0074",
+    "user_id": "U015",
+    "followup_id": "FU0074",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0075",
+    "user_id": "U003",
+    "followup_id": "FU0075",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0076",
+    "user_id": "U002",
+    "followup_id": "FU0076",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0077",
+    "user_id": "U004",
+    "followup_id": "FU0077",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0078",
+    "user_id": "U013",
+    "followup_id": "FU0078",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0079",
+    "user_id": "U007",
+    "followup_id": "FU0079",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0080",
+    "user_id": "U006",
+    "followup_id": "FU0080",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0081",
+    "user_id": "U009",
+    "followup_id": "FU0081",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0082",
+    "user_id": "U009",
+    "followup_id": "FU0082",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0083",
+    "user_id": "U007",
+    "followup_id": "FU0083",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0084",
+    "user_id": "U014",
+    "followup_id": "FU0084",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0085",
+    "user_id": "U002",
+    "followup_id": "FU0085",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0086",
+    "user_id": "U003",
+    "followup_id": "FU0086",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0087",
+    "user_id": "U009",
+    "followup_id": "FU0087",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0088",
+    "user_id": "U014",
+    "followup_id": "FU0088",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0089",
+    "user_id": "U014",
+    "followup_id": "FU0089",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0090",
+    "user_id": "U014",
+    "followup_id": "FU0090",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0091",
+    "user_id": "U013",
+    "followup_id": "FU0091",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0092",
+    "user_id": "U003",
+    "followup_id": "FU0092",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0093",
+    "user_id": "U014",
+    "followup_id": "FU0093",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0094",
+    "user_id": "U014",
+    "followup_id": "FU0094",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0095",
+    "user_id": "U004",
+    "followup_id": "FU0095",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0096",
+    "user_id": "U014",
+    "followup_id": "FU0096",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0097",
+    "user_id": "U014",
+    "followup_id": "FU0097",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0098",
+    "user_id": "U005",
+    "followup_id": "FU0098",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0099",
+    "user_id": "U012",
+    "followup_id": "FU0099",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0100",
+    "user_id": "U002",
+    "followup_id": "FU0100",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0101",
+    "user_id": "U002",
+    "followup_id": "FU0101",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0102",
+    "user_id": "U012",
+    "followup_id": "FU0102",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0103",
+    "user_id": "U010",
+    "followup_id": "FU0103",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0104",
+    "user_id": "U003",
+    "followup_id": "FU0104",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0105",
+    "user_id": "U003",
+    "followup_id": "FU0105",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0106",
+    "user_id": "U012",
+    "followup_id": "FU0106",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0107",
+    "user_id": "U015",
+    "followup_id": "FU0107",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0108",
+    "user_id": "U006",
+    "followup_id": "FU0108",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0109",
+    "user_id": "U005",
+    "followup_id": "FU0109",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0110",
+    "user_id": "U011",
+    "followup_id": "FU0110",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0111",
+    "user_id": "U001",
+    "followup_id": "FU0111",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0112",
+    "user_id": "U003",
+    "followup_id": "FU0112",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0113",
+    "user_id": "U004",
+    "followup_id": "FU0113",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0114",
+    "user_id": "U012",
+    "followup_id": "FU0114",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0115",
+    "user_id": "U011",
+    "followup_id": "FU0115",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0116",
+    "user_id": "U006",
+    "followup_id": "FU0116",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0117",
+    "user_id": "U010",
+    "followup_id": "FU0117",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0118",
+    "user_id": "U012",
+    "followup_id": "FU0118",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0119",
+    "user_id": "U011",
+    "followup_id": "FU0119",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0120",
+    "user_id": "U012",
+    "followup_id": "FU0120",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0121",
+    "user_id": "U010",
+    "followup_id": "FU0121",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0122",
+    "user_id": "U006",
+    "followup_id": "FU0122",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0123",
+    "user_id": "U009",
+    "followup_id": "FU0123",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0124",
+    "user_id": "U003",
+    "followup_id": "FU0124",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0125",
+    "user_id": "U008",
+    "followup_id": "FU0125",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0126",
+    "user_id": "U001",
+    "followup_id": "FU0126",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0127",
+    "user_id": "U001",
+    "followup_id": "FU0127",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0128",
+    "user_id": "U003",
+    "followup_id": "FU0128",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0129",
+    "user_id": "U003",
+    "followup_id": "FU0129",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0130",
+    "user_id": "U002",
+    "followup_id": "FU0130",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0131",
+    "user_id": "U005",
+    "followup_id": "FU0131",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0132",
+    "user_id": "U005",
+    "followup_id": "FU0132",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0133",
+    "user_id": "U004",
+    "followup_id": "FU0133",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0134",
+    "user_id": "U005",
+    "followup_id": "FU0134",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0135",
+    "user_id": "U003",
+    "followup_id": "FU0135",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0136",
+    "user_id": "U015",
+    "followup_id": "FU0136",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0137",
+    "user_id": "U011",
+    "followup_id": "FU0137",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0138",
+    "user_id": "U009",
+    "followup_id": "FU0138",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0139",
+    "user_id": "U009",
+    "followup_id": "FU0139",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0140",
+    "user_id": "U008",
+    "followup_id": "FU0140",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0141",
+    "user_id": "U007",
+    "followup_id": "FU0141",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0142",
+    "user_id": "U004",
+    "followup_id": "FU0142",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0143",
+    "user_id": "U005",
+    "followup_id": "FU0143",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0144",
+    "user_id": "U004",
+    "followup_id": "FU0144",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0145",
+    "user_id": "U002",
+    "followup_id": "FU0145",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0146",
+    "user_id": "U012",
+    "followup_id": "FU0146",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0147",
+    "user_id": "U006",
+    "followup_id": "FU0147",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0148",
+    "user_id": "U002",
+    "followup_id": "FU0148",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0149",
+    "user_id": "U002",
+    "followup_id": "FU0149",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0150",
+    "user_id": "U006",
+    "followup_id": "FU0150",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0151",
+    "user_id": "U015",
+    "followup_id": "FU0151",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0152",
+    "user_id": "U015",
+    "followup_id": "FU0152",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0153",
+    "user_id": "U014",
+    "followup_id": "FU0153",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0154",
+    "user_id": "U013",
+    "followup_id": "FU0154",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0155",
+    "user_id": "U014",
+    "followup_id": "FU0155",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0156",
+    "user_id": "U015",
+    "followup_id": "FU0156",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0157",
+    "user_id": "U002",
+    "followup_id": "FU0157",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0158",
+    "user_id": "U008",
+    "followup_id": "FU0158",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0159",
+    "user_id": "U001",
+    "followup_id": "FU0159",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0160",
+    "user_id": "U009",
+    "followup_id": "FU0160",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0161",
+    "user_id": "U015",
+    "followup_id": "FU0161",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0162",
+    "user_id": "U014",
+    "followup_id": "FU0162",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0163",
+    "user_id": "U008",
+    "followup_id": "FU0163",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0164",
+    "user_id": "U009",
+    "followup_id": "FU0164",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0165",
+    "user_id": "U008",
+    "followup_id": "FU0165",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0166",
+    "user_id": "U007",
+    "followup_id": "FU0166",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0167",
+    "user_id": "U007",
+    "followup_id": "FU0167",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0168",
+    "user_id": "U002",
+    "followup_id": "FU0168",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0169",
+    "user_id": "U002",
+    "followup_id": "FU0169",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0170",
+    "user_id": "U009",
+    "followup_id": "FU0170",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0171",
+    "user_id": "U004",
+    "followup_id": "FU0171",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0172",
+    "user_id": "U006",
+    "followup_id": "FU0172",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0173",
+    "user_id": "U005",
+    "followup_id": "FU0173",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0174",
+    "user_id": "U015",
+    "followup_id": "FU0174",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0175",
+    "user_id": "U015",
+    "followup_id": "FU0175",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0176",
+    "user_id": "U002",
+    "followup_id": "FU0176",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0177",
+    "user_id": "U002",
+    "followup_id": "FU0177",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0178",
+    "user_id": "U001",
+    "followup_id": "FU0178",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0179",
+    "user_id": "U005",
+    "followup_id": "FU0179",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0180",
+    "user_id": "U007",
+    "followup_id": "FU0180",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0181",
+    "user_id": "U004",
+    "followup_id": "FU0181",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0182",
+    "user_id": "U006",
+    "followup_id": "FU0182",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0183",
+    "user_id": "U005",
+    "followup_id": "FU0183",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0184",
+    "user_id": "U005",
+    "followup_id": "FU0184",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0185",
+    "user_id": "U002",
+    "followup_id": "FU0185",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0186",
+    "user_id": "U002",
+    "followup_id": "FU0186",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0187",
+    "user_id": "U007",
+    "followup_id": "FU0187",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0188",
+    "user_id": "U006",
+    "followup_id": "FU0188",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0189",
+    "user_id": "U012",
+    "followup_id": "FU0189",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0190",
+    "user_id": "U012",
+    "followup_id": "FU0190",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0191",
+    "user_id": "U006",
+    "followup_id": "FU0191",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0192",
+    "user_id": "U007",
+    "followup_id": "FU0192",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0193",
+    "user_id": "U004",
+    "followup_id": "FU0193",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0194",
+    "user_id": "U004",
+    "followup_id": "FU0194",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0195",
+    "user_id": "U003",
+    "followup_id": "FU0195",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0196",
+    "user_id": "U003",
+    "followup_id": "FU0196",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0197",
+    "user_id": "U012",
+    "followup_id": "FU0197",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0198",
+    "user_id": "U007",
+    "followup_id": "FU0198",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0199",
+    "user_id": "U009",
+    "followup_id": "FU0199",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0200",
+    "user_id": "U008",
+    "followup_id": "FU0200",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0201",
+    "user_id": "U008",
+    "followup_id": "FU0201",
+    "action_type": "send_message",
+    "status": "rejected",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0202",
+    "user_id": "U015",
+    "followup_id": "FU0202",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  },
+  {
+    "approval_id": "A0203",
+    "user_id": "U001",
+    "followup_id": "FU0203",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0204",
+    "user_id": "U013",
+    "followup_id": "FU0204",
+    "action_type": "send_message",
+    "status": "approved",
+    "reviewed_at": "2026-12-22"
+  },
+  {
+    "approval_id": "A0205",
+    "user_id": "U015",
+    "followup_id": "FU0205",
+    "action_type": "send_message",
+    "status": "pending",
+    "reviewed_at": null
+  }
+]

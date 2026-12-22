@@ -1,0 +1,1642 @@
+[
+  {
+    "followup_id": "FU0001",
+    "client_id": "C0001",
+    "requirement_id": "R0001",
+    "message": "Dear Chakradev Kari, this is a gentle reminder to please share the pending Form 16 for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0002",
+    "client_id": "C0002",
+    "requirement_id": "R0004",
+    "message": "Dear Fariq Kaul, to ensure a smooth and timely filing of your ITR, kindly submit the requested Aadhaar Card at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0003",
+    "client_id": "C0002",
+    "requirement_id": "R0006",
+    "message": "Greetings Fariq Kaul, please note that we are awaiting the Form 16 to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0004",
+    "client_id": "C0004",
+    "requirement_id": "R0011",
+    "message": "Dear Janya Gaba, kindly share the Aadhaar Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0005",
+    "client_id": "C0006",
+    "requirement_id": "R0016",
+    "message": "Greetings Ekbal Garg, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0006",
+    "client_id": "C0006",
+    "requirement_id": "R0017",
+    "message": "Dear Ekbal Garg, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-1 Details at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0007",
+    "client_id": "C0008",
+    "requirement_id": "R0022",
+    "message": "Greetings Anamika Kanda, this is a final follow-up regarding the pending Form 16 needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0008",
+    "client_id": "C0008",
+    "requirement_id": "R0024",
+    "message": "Greetings Anamika Kanda, this is a final follow-up regarding the pending PAN Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0009",
+    "client_id": "C0009",
+    "requirement_id": "R0025",
+    "message": "Dear Daksh Karnik, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0010",
+    "client_id": "C0009",
+    "requirement_id": "R0026",
+    "message": "Greetings Daksh Karnik, please note that we are awaiting the Sales Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0011",
+    "client_id": "C0011",
+    "requirement_id": "R0031",
+    "message": "Hi Dominic Kakar, we request you to please provide the Form 16 for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0012",
+    "client_id": "C0012",
+    "requirement_id": "R0035",
+    "message": "Dear Simon Tata, this is a gentle reminder to please share the pending GSTR-1 Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0013",
+    "client_id": "C0012",
+    "requirement_id": "R0036",
+    "message": "Greetings Simon Tata, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0014",
+    "client_id": "C0014",
+    "requirement_id": "R0041",
+    "message": "Hello Liam Koshy, as the due date for your GST is approaching, please share the pending Purchase Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0015",
+    "client_id": "C0015",
+    "requirement_id": "R0043",
+    "message": "Dear Priya Rastogi, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0016",
+    "client_id": "C0015",
+    "requirement_id": "R0044",
+    "message": "Hello Priya Rastogi, as the due date for your GST is approaching, please share the pending GSTR-3B Details so our team can complete the processing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0017",
+    "client_id": "C0015",
+    "requirement_id": "R0045",
+    "message": "Dear Priya Rastogi, this is a gentle reminder to please share the pending GSTR-1 Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0018",
+    "client_id": "C0016",
+    "requirement_id": "R0046",
+    "message": "Dear Theodore Devi, to ensure a smooth and timely filing of your GST, kindly submit the requested Sales Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0019",
+    "client_id": "C0017",
+    "requirement_id": "R0051",
+    "message": "Hi Gavin Batta, we are currently processing your ITR and require the PAN Card. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0020",
+    "client_id": "C0020",
+    "requirement_id": "R0059",
+    "message": "Hi Upadhriti Wadhwa, we request you to please provide the Form 16 for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0021",
+    "client_id": "C0020",
+    "requirement_id": "R0060",
+    "message": "Hi Upadhriti Wadhwa, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0022",
+    "client_id": "C0022",
+    "requirement_id": "R0064",
+    "message": "Dear Harini Choudhury, this is a gentle reminder to please share the pending Form 16 for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0023",
+    "client_id": "C0022",
+    "requirement_id": "R0066",
+    "message": "Greetings Harini Choudhury, this is a final follow-up regarding the pending Bank Statement needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0024",
+    "client_id": "C0023",
+    "requirement_id": "R0067",
+    "message": "Hello Radhika Dugar, as the due date for your GST is approaching, please share the pending GSTR-1 Details so our team can complete the processing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0025",
+    "client_id": "C0024",
+    "requirement_id": "R0070",
+    "message": "Greetings Aarush Lall, please note that we are awaiting the GSTR-1 Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0026",
+    "client_id": "C0026",
+    "requirement_id": "R0076",
+    "message": "Greetings Yashica Issac, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0027",
+    "client_id": "C0026",
+    "requirement_id": "R0078",
+    "message": "Hi Yashica Issac, we request you to please provide the PAN Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0028",
+    "client_id": "C0027",
+    "requirement_id": "R0080",
+    "message": "Hi Kashvi Edwin, we request you to please provide the PAN Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0029",
+    "client_id": "C0029",
+    "requirement_id": "R0085",
+    "message": "Hi Isaac Patil, we request you to please provide the GSTR-3B Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0030",
+    "client_id": "C0030",
+    "requirement_id": "R0090",
+    "message": "Hi Wriddhish Bhardwaj, we are currently processing your ITR and require the Form 16. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0031",
+    "client_id": "C0031",
+    "requirement_id": "R0091",
+    "message": "Greetings Farhan Chada, please note that we are awaiting the GSTR-1 Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0032",
+    "client_id": "C0033",
+    "requirement_id": "R0099",
+    "message": "Dear Kabir Soman, kindly share the GSTR-1 Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0033",
+    "client_id": "C0034",
+    "requirement_id": "R0100",
+    "message": "Greetings Alka Wable, please note that we are awaiting the Form 16 to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0034",
+    "client_id": "C0035",
+    "requirement_id": "R0104",
+    "message": "Hi Siddharth Zacharia, we request you to please provide the Sales Invoices for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0035",
+    "client_id": "C0035",
+    "requirement_id": "R0105",
+    "message": "Greetings Siddharth Zacharia, please note that we are awaiting the Purchase Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0036",
+    "client_id": "C0036",
+    "requirement_id": "R0108",
+    "message": "Dear Devika Rastogi, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-3B Details at your earliest convenience.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0037",
+    "client_id": "C0038",
+    "requirement_id": "R0113",
+    "message": "Dear Jai Kota, this is a gentle reminder to please share the pending Bank Statement for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0038",
+    "client_id": "C0039",
+    "requirement_id": "R0117",
+    "message": "Dear Devansh Nigam, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0039",
+    "client_id": "C0040",
+    "requirement_id": "R0118",
+    "message": "Greetings Victor Kannan, this is a final follow-up regarding the pending GSTR-1 Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0040",
+    "client_id": "C0040",
+    "requirement_id": "R0120",
+    "message": "Hi Victor Kannan, we request you to please provide the GSTR-3B Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0041",
+    "client_id": "C0041",
+    "requirement_id": "R0121",
+    "message": "Hi Ekavir Bhargava, we request you to please provide the Bank Statement for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0042",
+    "client_id": "C0042",
+    "requirement_id": "R0124",
+    "message": "Dear Ekansh Balay, to ensure a smooth and timely filing of your GST, kindly submit the requested Sales Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0043",
+    "client_id": "C0042",
+    "requirement_id": "R0125",
+    "message": "Greetings Ekansh Balay, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0044",
+    "client_id": "C0042",
+    "requirement_id": "R0126",
+    "message": "Greetings Ekansh Balay, please note that we are awaiting the Purchase Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0045",
+    "client_id": "C0043",
+    "requirement_id": "R0129",
+    "message": "Dear Ekavir Varkey, to ensure a smooth and timely filing of your ITR, kindly submit the requested Aadhaar Card at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0046",
+    "client_id": "C0044",
+    "requirement_id": "R0132",
+    "message": "Hi Arya Sunder, we are currently processing your GST and require the Purchase Invoices. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0047",
+    "client_id": "C0045",
+    "requirement_id": "R0135",
+    "message": "Hi Kevin Solanki, we request you to please provide the Form 16 for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0048",
+    "client_id": "C0046",
+    "requirement_id": "R0136",
+    "message": "Dear Urvashi Ray, this is a gentle reminder to please share the pending Bank Statement for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0049",
+    "client_id": "C0046",
+    "requirement_id": "R0137",
+    "message": "Dear Urvashi Ray, to ensure a smooth and timely filing of your ITR, kindly submit the requested Form 16 at your earliest convenience.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0050",
+    "client_id": "C0049",
+    "requirement_id": "R0145",
+    "message": "Hi Unni Bhagat, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0051",
+    "client_id": "C0049",
+    "requirement_id": "R0146",
+    "message": "Dear Unni Bhagat, this is a gentle reminder to please share the pending Aadhaar Card for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0052",
+    "client_id": "C0049",
+    "requirement_id": "R0147",
+    "message": "Dear Unni Bhagat, this is a gentle reminder to please share the pending Form 16 for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0053",
+    "client_id": "C0050",
+    "requirement_id": "R0148",
+    "message": "Dear Darsh Rau, this is a gentle reminder to please share the pending Aadhaar Card for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0054",
+    "client_id": "C0050",
+    "requirement_id": "R0149",
+    "message": "Greetings Darsh Rau, this is a final follow-up regarding the pending Bank Statement needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0055",
+    "client_id": "C0056",
+    "requirement_id": "R0168",
+    "message": "Dear Chandresh Zachariah, to ensure a smooth and timely filing of your ITR, kindly submit the requested PAN Card at your earliest convenience.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0056",
+    "client_id": "C0057",
+    "requirement_id": "R0170",
+    "message": "Dear Girik Khalsa, this is a gentle reminder to please share the pending Aadhaar Card for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0057",
+    "client_id": "C0058",
+    "requirement_id": "R0173",
+    "message": "Hello Niharika Sunder, as the due date for your GST is approaching, please share the pending Purchase Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0058",
+    "client_id": "C0058",
+    "requirement_id": "R0174",
+    "message": "Dear Niharika Sunder, kindly share the GSTR-1 Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0059",
+    "client_id": "C0059",
+    "requirement_id": "R0175",
+    "message": "Dear Tanay Rattan, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0060",
+    "client_id": "C0060",
+    "requirement_id": "R0178",
+    "message": "Hello Nitesh Raghavan, as the due date for your ITR is approaching, please share the pending Aadhaar Card so our team can complete the processing.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0061",
+    "client_id": "C0060",
+    "requirement_id": "R0179",
+    "message": "Dear Nitesh Raghavan, to ensure a smooth and timely filing of your ITR, kindly submit the requested Form 16 at your earliest convenience.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0062",
+    "client_id": "C0061",
+    "requirement_id": "R0181",
+    "message": "Hello Madhavi Lanka, as the due date for your ITR is approaching, please share the pending Aadhaar Card so our team can complete the processing.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0063",
+    "client_id": "C0063",
+    "requirement_id": "R0188",
+    "message": "Dear Mohammed Gupta, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0064",
+    "client_id": "C0063",
+    "requirement_id": "R0189",
+    "message": "Greetings Mohammed Gupta, please note that we are awaiting the GSTR-1 Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0065",
+    "client_id": "C0064",
+    "requirement_id": "R0191",
+    "message": "Hi Teerth Bhardwaj, we request you to please provide the GSTR-3B Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0066",
+    "client_id": "C0069",
+    "requirement_id": "R0207",
+    "message": "Greetings Wahab Raval, this is a final follow-up regarding the pending GSTR-1 Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0067",
+    "client_id": "C0070",
+    "requirement_id": "R0208",
+    "message": "Dear Yatin Baral, kindly share the Purchase Invoices required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0068",
+    "client_id": "C0071",
+    "requirement_id": "R0212",
+    "message": "Hi Oni Virk, we request you to please provide the GSTR-1 Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0069",
+    "client_id": "C0073",
+    "requirement_id": "R0218",
+    "message": "Dear William Lanka, kindly share the Sales Invoices required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0070",
+    "client_id": "C0075",
+    "requirement_id": "R0223",
+    "message": "Hi Diya Bora, we request you to please provide the Sales Invoices for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0071",
+    "client_id": "C0075",
+    "requirement_id": "R0225",
+    "message": "Greetings Diya Bora, please note that we are awaiting the GSTR-3B Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0072",
+    "client_id": "C0076",
+    "requirement_id": "R0228",
+    "message": "Hi Tara Chaudhry, we request you to please provide the Aadhaar Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0073",
+    "client_id": "C0077",
+    "requirement_id": "R0229",
+    "message": "Greetings Tanay Toor, this is a final follow-up regarding the pending PAN Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0074",
+    "client_id": "C0077",
+    "requirement_id": "R0230",
+    "message": "Dear Tanay Toor, to ensure a smooth and timely filing of your ITR, kindly submit the requested Form 16 at your earliest convenience.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0075",
+    "client_id": "C0078",
+    "requirement_id": "R0234",
+    "message": "Greetings Kevin Palla, please note that we are awaiting the GSTR-3B Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0076",
+    "client_id": "C0079",
+    "requirement_id": "R0237",
+    "message": "Greetings Yash Pingle, this is a final follow-up regarding the pending Form 16 needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0077",
+    "client_id": "C0080",
+    "requirement_id": "R0240",
+    "message": "Hi Nakul Sarma, we request you to please provide the Sales Invoices for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0078",
+    "client_id": "C0081",
+    "requirement_id": "R0242",
+    "message": "Greetings Abhiram Mistry, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0079",
+    "client_id": "C0082",
+    "requirement_id": "R0246",
+    "message": "Dear Krish Lalla, to ensure a smooth and timely filing of your GST, kindly submit the requested Sales Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0080",
+    "client_id": "C0083",
+    "requirement_id": "R0248",
+    "message": "Dear Hredhaan Dugal, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-3B Details at your earliest convenience.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0081",
+    "client_id": "C0085",
+    "requirement_id": "R0253",
+    "message": "Hi Samar Lalla, we are currently processing your GST and require the Purchase Invoices. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0082",
+    "client_id": "C0085",
+    "requirement_id": "R0254",
+    "message": "Dear Samar Lalla, kindly share the GSTR-1 Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0083",
+    "client_id": "C0085",
+    "requirement_id": "R0255",
+    "message": "Dear Samar Lalla, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-3B Details at your earliest convenience.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0084",
+    "client_id": "C0086",
+    "requirement_id": "R0256",
+    "message": "Hello Zayan Behl, as the due date for your ITR is approaching, please share the pending Form 16 so our team can complete the processing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0085",
+    "client_id": "C0087",
+    "requirement_id": "R0260",
+    "message": "Dear Pallavi Malhotra, this is a gentle reminder to please share the pending Bank Statement for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0086",
+    "client_id": "C0087",
+    "requirement_id": "R0261",
+    "message": "Hi Pallavi Malhotra, we are currently processing your ITR and require the PAN Card. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0087",
+    "client_id": "C0089",
+    "requirement_id": "R0266",
+    "message": "Dear Adweta Edwin, to ensure a smooth and timely filing of your GST, kindly submit the requested Sales Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0088",
+    "client_id": "C0090",
+    "requirement_id": "R0268",
+    "message": "Dear Prisha Andra, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-1 Details at your earliest convenience.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0089",
+    "client_id": "C0091",
+    "requirement_id": "R0271",
+    "message": "Dear Faqid Dixit, kindly share the GSTR-3B Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0090",
+    "client_id": "C0091",
+    "requirement_id": "R0272",
+    "message": "Dear Faqid Dixit, this is a gentle reminder to please share the pending GSTR-1 Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0091",
+    "client_id": "C0091",
+    "requirement_id": "R0273",
+    "message": "Dear Faqid Dixit, to ensure a smooth and timely filing of your GST, kindly submit the requested Purchase Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0092",
+    "client_id": "C0093",
+    "requirement_id": "R0278",
+    "message": "Hi Joshua Barman, we are currently processing your GST and require the GSTR-3B Details. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0093",
+    "client_id": "C0096",
+    "requirement_id": "R0286",
+    "message": "Greetings Irya Ray, this is a final follow-up regarding the pending Sales Invoices needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0094",
+    "client_id": "C0096",
+    "requirement_id": "R0288",
+    "message": "Dear Irya Ray, to ensure a smooth and timely filing of your GST, kindly submit the requested Purchase Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0095",
+    "client_id": "C0098",
+    "requirement_id": "R0294",
+    "message": "Dear Nitara Bakshi, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-3B Details at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0096",
+    "client_id": "C0099",
+    "requirement_id": "R0295",
+    "message": "Dear Gaurangi Sabharwal, kindly share the Form 16 required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0097",
+    "client_id": "C0099",
+    "requirement_id": "R0296",
+    "message": "Hello Gaurangi Sabharwal, as the due date for your ITR is approaching, please share the pending Aadhaar Card so our team can complete the processing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0098",
+    "client_id": "C0100",
+    "requirement_id": "R0299",
+    "message": "Greetings Amara Dutta, this is a final follow-up regarding the pending PAN Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0099",
+    "client_id": "C0101",
+    "requirement_id": "R0303",
+    "message": "Dear Lavanya Barad, kindly share the Aadhaar Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0100",
+    "client_id": "C0102",
+    "requirement_id": "R0305",
+    "message": "Hello Tristan Iyengar, as the due date for your ITR is approaching, please share the pending Form 16 so our team can complete the processing.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0101",
+    "client_id": "C0102",
+    "requirement_id": "R0306",
+    "message": "Greetings Tristan Iyengar, this is a final follow-up regarding the pending Aadhaar Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0102",
+    "client_id": "C0104",
+    "requirement_id": "R0311",
+    "message": "Hi Udant Bajwa, we are currently processing your GST and require the Purchase Invoices. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0103",
+    "client_id": "C0105",
+    "requirement_id": "R0313",
+    "message": "Greetings Mohini Narasimhan, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0104",
+    "client_id": "C0106",
+    "requirement_id": "R0316",
+    "message": "Dear Ekaraj Mallick, kindly share the Aadhaar Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0105",
+    "client_id": "C0106",
+    "requirement_id": "R0317",
+    "message": "Dear Ekaraj Mallick, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0106",
+    "client_id": "C0107",
+    "requirement_id": "R0321",
+    "message": "Hi Yashodhara Ratta, we request you to please provide the PAN Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0107",
+    "client_id": "C0110",
+    "requirement_id": "R0330",
+    "message": "Dear Ikbal Saraf, to ensure a smooth and timely filing of your ITR, kindly submit the requested Aadhaar Card at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0108",
+    "client_id": "C0111",
+    "requirement_id": "R0331",
+    "message": "Greetings Dipta Sarin, please note that we are awaiting the Sales Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0109",
+    "client_id": "C0111",
+    "requirement_id": "R0332",
+    "message": "Hello Dipta Sarin, as the due date for your GST is approaching, please share the pending GSTR-3B Details so our team can complete the processing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0110",
+    "client_id": "C0113",
+    "requirement_id": "R0339",
+    "message": "Hi Chaitanya Sarin, we request you to please provide the GSTR-1 Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0111",
+    "client_id": "C0116",
+    "requirement_id": "R0348",
+    "message": "Greetings Ganga Murthy, please note that we are awaiting the PAN Card to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0112",
+    "client_id": "C0117",
+    "requirement_id": "R0351",
+    "message": "Dear Charita Tripathi, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0113",
+    "client_id": "C0118",
+    "requirement_id": "R0352",
+    "message": "Hi Nilima Narain, we request you to please provide the Aadhaar Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0114",
+    "client_id": "C0119",
+    "requirement_id": "R0356",
+    "message": "Dear Chakrika Datta, to ensure a smooth and timely filing of your ITR, kindly submit the requested Aadhaar Card at your earliest convenience.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0115",
+    "client_id": "C0119",
+    "requirement_id": "R0357",
+    "message": "Dear Chakrika Datta, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0116",
+    "client_id": "C0120",
+    "requirement_id": "R0359",
+    "message": "Greetings Osha Raghavan, this is a final follow-up regarding the pending Purchase Invoices needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0117",
+    "client_id": "C0122",
+    "requirement_id": "R0365",
+    "message": "Greetings Daksha Mangat, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0118",
+    "client_id": "C0122",
+    "requirement_id": "R0366",
+    "message": "Greetings Daksha Mangat, please note that we are awaiting the Purchase Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0119",
+    "client_id": "C0123",
+    "requirement_id": "R0367",
+    "message": "Dear Qushi Nagy, kindly share the Bank Statement required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0120",
+    "client_id": "C0123",
+    "requirement_id": "R0368",
+    "message": "Greetings Qushi Nagy, please note that we are awaiting the Aadhaar Card to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0121",
+    "client_id": "C0125",
+    "requirement_id": "R0375",
+    "message": "Greetings Yasti Solanki, this is a final follow-up regarding the pending Form 16 needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0122",
+    "client_id": "C0126",
+    "requirement_id": "R0378",
+    "message": "Dear Frado Mander, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0123",
+    "client_id": "C0127",
+    "requirement_id": "R0381",
+    "message": "Dear Girik Keer, this is a gentle reminder to please share the pending Bank Statement for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0124",
+    "client_id": "C0128",
+    "requirement_id": "R0384",
+    "message": "Hi Umang Issac, we are currently processing your ITR and require the PAN Card. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0125",
+    "client_id": "C0129",
+    "requirement_id": "R0385",
+    "message": "Dear Aryan Batra, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0126",
+    "client_id": "C0130",
+    "requirement_id": "R0388",
+    "message": "Dear Vaishnavi Bora, this is a gentle reminder to please share the pending PAN Card for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0127",
+    "client_id": "C0130",
+    "requirement_id": "R0389",
+    "message": "Greetings Vaishnavi Bora, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0128",
+    "client_id": "C0130",
+    "requirement_id": "R0390",
+    "message": "Dear Vaishnavi Bora, to ensure a smooth and timely filing of your ITR, kindly submit the requested Form 16 at your earliest convenience.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0129",
+    "client_id": "C0132",
+    "requirement_id": "R0394",
+    "message": "Greetings Warda Ratta, please note that we are awaiting the GSTR-1 Details to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0130",
+    "client_id": "C0132",
+    "requirement_id": "R0396",
+    "message": "Dear Warda Ratta, to ensure a smooth and timely filing of your GST, kindly submit the requested Purchase Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0131",
+    "client_id": "C0133",
+    "requirement_id": "R0397",
+    "message": "Greetings Manbir Ahluwalia, this is a final follow-up regarding the pending Sales Invoices needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0132",
+    "client_id": "C0133",
+    "requirement_id": "R0399",
+    "message": "Dear Manbir Ahluwalia, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0133",
+    "client_id": "C0135",
+    "requirement_id": "R0403",
+    "message": "Greetings Zarna Shetty, this is a final follow-up regarding the pending Aadhaar Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0134",
+    "client_id": "C0135",
+    "requirement_id": "R0405",
+    "message": "Greetings Zarna Shetty, this is a final follow-up regarding the pending Form 16 needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0135",
+    "client_id": "C0136",
+    "requirement_id": "R0407",
+    "message": "Dear Zaid Dara, this is a gentle reminder to please share the pending Form 16 for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0136",
+    "client_id": "C0138",
+    "requirement_id": "R0413",
+    "message": "Hi Saanvi Thaman, we request you to please provide the Purchase Invoices for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0137",
+    "client_id": "C0139",
+    "requirement_id": "R0417",
+    "message": "Dear Sanaya Dutt, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0138",
+    "client_id": "C0140",
+    "requirement_id": "R0419",
+    "message": "Hello Shivani Lad, as the due date for your ITR is approaching, please share the pending Form 16 so our team can complete the processing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0139",
+    "client_id": "C0141",
+    "requirement_id": "R0421",
+    "message": "Hello Aradhana Verma, as the due date for your GST is approaching, please share the pending Purchase Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0140",
+    "client_id": "C0142",
+    "requirement_id": "R0425",
+    "message": "Hi William Maharaj, we request you to please provide the PAN Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0141",
+    "client_id": "C0142",
+    "requirement_id": "R0426",
+    "message": "Greetings William Maharaj, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0142",
+    "client_id": "C0143",
+    "requirement_id": "R0427",
+    "message": "Hi Faras Mangal, we are currently processing your ITR and require the PAN Card. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0143",
+    "client_id": "C0143",
+    "requirement_id": "R0428",
+    "message": "Greetings Faras Mangal, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0144",
+    "client_id": "C0143",
+    "requirement_id": "R0429",
+    "message": "Dear Faras Mangal, to ensure a smooth and timely filing of your ITR, kindly submit the requested Form 16 at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0145",
+    "client_id": "C0145",
+    "requirement_id": "R0434",
+    "message": "Hello Faris Devi, as the due date for your ITR is approaching, please share the pending Form 16 so our team can complete the processing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0146",
+    "client_id": "C0146",
+    "requirement_id": "R0438",
+    "message": "Dear Vihaan Rajagopal, kindly share the Bank Statement required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0147",
+    "client_id": "C0149",
+    "requirement_id": "R0447",
+    "message": "Hi Ojasvi Bhatia, we request you to please provide the Bank Statement for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0148",
+    "client_id": "C0150",
+    "requirement_id": "R0448",
+    "message": "Dear Osha Ramachandran, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0149",
+    "client_id": "C0150",
+    "requirement_id": "R0450",
+    "message": "Greetings Osha Ramachandran, this is a final follow-up regarding the pending Aadhaar Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0150",
+    "client_id": "C0152",
+    "requirement_id": "R0456",
+    "message": "Dear Indira Misra, to ensure a smooth and timely filing of your GST, kindly submit the requested Purchase Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0151",
+    "client_id": "C0153",
+    "requirement_id": "R0457",
+    "message": "Dear Oni Yohannan, to ensure a smooth and timely filing of your ITR, kindly submit the requested PAN Card at your earliest convenience.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0152",
+    "client_id": "C0154",
+    "requirement_id": "R0461",
+    "message": "Hi Vinaya Kanda, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0153",
+    "client_id": "C0154",
+    "requirement_id": "R0462",
+    "message": "Dear Vinaya Kanda, this is a gentle reminder to please share the pending Form 16 for your ITR at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0154",
+    "client_id": "C0155",
+    "requirement_id": "R0463",
+    "message": "Hi Rajata Sunder, we request you to please provide the Aadhaar Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0155",
+    "client_id": "C0155",
+    "requirement_id": "R0464",
+    "message": "Hi Rajata Sunder, we request you to please provide the Form 16 for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0156",
+    "client_id": "C0155",
+    "requirement_id": "R0465",
+    "message": "Greetings Rajata Sunder, this is a final follow-up regarding the pending Bank Statement needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0157",
+    "client_id": "C0156",
+    "requirement_id": "R0467",
+    "message": "Dear Lopa Nayar, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0158",
+    "client_id": "C0157",
+    "requirement_id": "R0469",
+    "message": "Greetings Noah Sibal, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0159",
+    "client_id": "C0158",
+    "requirement_id": "R0472",
+    "message": "Greetings Avi Ramesh, this is a final follow-up regarding the pending Form 16 needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0160",
+    "client_id": "C0159",
+    "requirement_id": "R0477",
+    "message": "Hi Fiyaz Sangha, we request you to please provide the Form 16 for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0161",
+    "client_id": "C0160",
+    "requirement_id": "R0478",
+    "message": "Dear Triya Gopal, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0162",
+    "client_id": "C0160",
+    "requirement_id": "R0480",
+    "message": "Hi Triya Gopal, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0163",
+    "client_id": "C0161",
+    "requirement_id": "R0483",
+    "message": "Dear Abha Raghavan, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0164",
+    "client_id": "C0162",
+    "requirement_id": "R0485",
+    "message": "Dear Siddharth Sha, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-1 Details at your earliest convenience.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0165",
+    "client_id": "C0163",
+    "requirement_id": "R0487",
+    "message": "Greetings Geetika Raghavan, this is a final follow-up regarding the pending Sales Invoices needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0166",
+    "client_id": "C0163",
+    "requirement_id": "R0488",
+    "message": "Dear Geetika Raghavan, this is a gentle reminder to please share the pending Purchase Invoices for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0167",
+    "client_id": "C0163",
+    "requirement_id": "R0489",
+    "message": "Hello Geetika Raghavan, as the due date for your GST is approaching, please share the pending GSTR-3B Details so our team can complete the processing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0168",
+    "client_id": "C0164",
+    "requirement_id": "R0490",
+    "message": "Dear Oviya Krishnan, this is a gentle reminder to please share the pending GSTR-3B Details for your GST at your earliest convenience to avoid any compliance delays.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0169",
+    "client_id": "C0164",
+    "requirement_id": "R0492",
+    "message": "Dear Oviya Krishnan, kindly share the Purchase Invoices required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0170",
+    "client_id": "C0165",
+    "requirement_id": "R0493",
+    "message": "Dear Upma Bahl, to ensure a smooth and timely filing of your GST, kindly submit the requested Sales Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0171",
+    "client_id": "C0167",
+    "requirement_id": "R0499",
+    "message": "Greetings Banjeet Balasubramanian, please note that we are awaiting the Sales Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0172",
+    "client_id": "C0168",
+    "requirement_id": "R0502",
+    "message": "Hi Ryan Bahri, we request you to please provide the GSTR-1 Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0173",
+    "client_id": "C0168",
+    "requirement_id": "R0503",
+    "message": "Hello Ryan Bahri, as the due date for your GST is approaching, please share the pending Sales Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0174",
+    "client_id": "C0169",
+    "requirement_id": "R0506",
+    "message": "Dear William Date, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-1 Details at your earliest convenience.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0175",
+    "client_id": "C0170",
+    "requirement_id": "R0508",
+    "message": "Hi Ishwar Kamdar, we request you to please provide the GSTR-3B Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0176",
+    "client_id": "C0171",
+    "requirement_id": "R0511",
+    "message": "Dear Aahana Pillay, kindly share the Form 16 required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0177",
+    "client_id": "C0171",
+    "requirement_id": "R0512",
+    "message": "Greetings Aahana Pillay, please note that we are awaiting the Aadhaar Card to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0178",
+    "client_id": "C0175",
+    "requirement_id": "R0523",
+    "message": "Hi Faqid Kibe, we are currently processing your GST and require the GSTR-1 Details. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0179",
+    "client_id": "C0178",
+    "requirement_id": "R0534",
+    "message": "Dear Kamala Biswas, kindly share the GSTR-3B Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0180",
+    "client_id": "C0179",
+    "requirement_id": "R0535",
+    "message": "Hi Advik Salvi, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0181",
+    "client_id": "C0181",
+    "requirement_id": "R0541",
+    "message": "Dear Tripti Dua, to ensure a smooth and timely filing of your GST, kindly submit the requested GSTR-3B Details at your earliest convenience.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0182",
+    "client_id": "C0181",
+    "requirement_id": "R0542",
+    "message": "Hi Tripti Dua, we are currently processing your GST and require the GSTR-1 Details. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0183",
+    "client_id": "C0181",
+    "requirement_id": "R0543",
+    "message": "Hi Tripti Dua, we request you to please provide the Sales Invoices for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0184",
+    "client_id": "C0182",
+    "requirement_id": "R0545",
+    "message": "Dear Patrick Vig, kindly share the Sales Invoices required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0185",
+    "client_id": "C0183",
+    "requirement_id": "R0547",
+    "message": "Hello Veda Shroff, as the due date for your ITR is approaching, please share the pending Form 16 so our team can complete the processing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0186",
+    "client_id": "C0183",
+    "requirement_id": "R0548",
+    "message": "Greetings Veda Shroff, this is a final follow-up regarding the pending PAN Card needed to file your ITR. Please share it today.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0187",
+    "client_id": "C0184",
+    "requirement_id": "R0551",
+    "message": "Dear Amrita Naidu, to ensure a smooth and timely filing of your ITR, kindly submit the requested Aadhaar Card at your earliest convenience.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0188",
+    "client_id": "C0185",
+    "requirement_id": "R0554",
+    "message": "Hi Gabriel Mallick, we request you to please provide the GSTR-1 Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0189",
+    "client_id": "C0188",
+    "requirement_id": "R0563",
+    "message": "Greetings Ekta Gopal, please note that we are awaiting the PAN Card to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0190",
+    "client_id": "C0188",
+    "requirement_id": "R0564",
+    "message": "Hi Ekta Gopal, we request you to please provide the Bank Statement for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0191",
+    "client_id": "C0189",
+    "requirement_id": "R0566",
+    "message": "Hello Simon Pant, as the due date for your GST is approaching, please share the pending Purchase Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0192",
+    "client_id": "C0190",
+    "requirement_id": "R0568",
+    "message": "Dear Harini Mammen, to ensure a smooth and timely filing of your GST, kindly submit the requested Purchase Invoices at your earliest convenience.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0193",
+    "client_id": "C0191",
+    "requirement_id": "R0572",
+    "message": "Hi Advaith Varughese, we are currently processing your GST and require the Sales Invoices. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0194",
+    "client_id": "C0191",
+    "requirement_id": "R0573",
+    "message": "Hello Advaith Varughese, as the due date for your GST is approaching, please share the pending Purchase Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-24",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0195",
+    "client_id": "C0192",
+    "requirement_id": "R0574",
+    "message": "Hi Frederick Khurana, we request you to please provide the PAN Card for your ongoing ITR compliance at your earliest.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0196",
+    "client_id": "C0192",
+    "requirement_id": "R0575",
+    "message": "Greetings Frederick Khurana, please note that we are awaiting the Bank Statement to proceed with your ITR. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-28",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0197",
+    "client_id": "C0193",
+    "requirement_id": "R0579",
+    "message": "Hi Vrinda Khosla, we request you to please provide the GSTR-3B Details for your ongoing GST compliance at your earliest.",
+    "scheduled_date": "2026-12-25",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0198",
+    "client_id": "C0194",
+    "requirement_id": "R0581",
+    "message": "Dear Vritti Sem, kindly share the PAN Card required for your ITR so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0199",
+    "client_id": "C0194",
+    "requirement_id": "R0582",
+    "message": "Hi Vritti Sem, we are currently processing your ITR and require the Bank Statement. Kindly upload or share it by tomorrow to ensure timely filing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0200",
+    "client_id": "C0195",
+    "requirement_id": "R0584",
+    "message": "Hello Girik Menon, as the due date for your GST is approaching, please share the pending Sales Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0201",
+    "client_id": "C0195",
+    "requirement_id": "R0585",
+    "message": "Dear Girik Menon, kindly share the GSTR-1 Details required for your GST so we can finalize your returns without further delay.",
+    "scheduled_date": "2026-12-29",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0202",
+    "client_id": "C0197",
+    "requirement_id": "R0591",
+    "message": "Hello Jyoti Solanki, as the due date for your GST is approaching, please share the pending Sales Invoices so our team can complete the processing.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0203",
+    "client_id": "C0198",
+    "requirement_id": "R0593",
+    "message": "Greetings Pavani Narayanan, please note that we are awaiting the Purchase Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-23",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0204",
+    "client_id": "C0200",
+    "requirement_id": "R0599",
+    "message": "Greetings Zayan Kashyap, please note that we are awaiting the Sales Invoices to proceed with your GST. Your prompt response is highly appreciated.",
+    "scheduled_date": "2026-12-26",
+    "status": "pending"
+  },
+  {
+    "followup_id": "FU0205",
+    "client_id": "C0200",
+    "requirement_id": "R0600",
+    "message": "Greetings Zayan Kashyap, this is a final follow-up regarding the pending GSTR-3B Details needed to file your GST. Please share it today.",
+    "scheduled_date": "2026-12-27",
+    "status": "pending"
+  }
+]
