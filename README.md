@@ -4,6 +4,16 @@
 
 Built in the **Ziro.digital 20-Day Agent Internship**.
 
+
+## Development Setup Status
+
+- GitHub repository cloned successfully.
+- Python virtual environment configured.
+- Project dependencies installed from requirements.txt.
+- Local development environment prepared.
+
+Status: Initial development setup completed.
+
 ## Who uses it
 <Who the users are and the problem they face today. Full detail in PROBLEM.md.>
 
