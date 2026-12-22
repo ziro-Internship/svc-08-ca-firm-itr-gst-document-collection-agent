@@ -1,7 +1,19 @@
-"""Your agent's tools (Days 6-7). Add each new tool to TOOLS."""
-from app.tools.example_tool import lookup_record, send_message
+"""Registered tools for the CA Firm ITR/GST Document Collection Agent."""
 
-TOOLS = [lookup_record, send_message]
+from app.tools.example_tool import (
+    lookup_client,
+    search_records,
+    send_message,
+)
 
-# Tools that change something in the real world need a human "yes" first (Day 11).
-NEEDS_APPROVAL = {"send_message"}
+# Tools available to the agent
+TOOLS = [
+    lookup_client,
+    search_records,
+    send_message,
+]
+
+# Tools requiring human approval
+NEEDS_APPROVAL = {
+    "send_message",
+}
