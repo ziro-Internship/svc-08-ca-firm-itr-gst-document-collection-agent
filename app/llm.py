@@ -22,6 +22,7 @@ class OfflineLLM:
     def invoke(self, messages: list[BaseMessage]) -> AIMessage:
         last = messages[-1]
 
+        # Handle tool results
         if isinstance(last, ToolMessage):
             return AIMessage(
                 content=f"Here is what I found: {last.content}"
@@ -29,6 +30,18 @@ class OfflineLLM:
 
         text = last.content if isinstance(last, HumanMessage) else ""
         text = str(text).strip()
+
+        # Internal knowledge-base retrieval
+        if re.search(
+            r"\b(itr|gst|tax|sop|verification|document requirements|"
+            r"filing requirements|collection procedure)\b",
+            text,
+            re.I,
+        ):
+            return _call(
+                "search_knowledge_base",
+                {"query": text},
+            )
 
         # Client and record search
         if re.search(r"\b(find|search|look up)\b", text, re.I):
@@ -97,10 +110,12 @@ class OfflineLLM:
                 },
             )
 
+        # General response
         return AIMessage(
             content=(
                 "I can help with client searches, documents, "
-                "payments, calendar follow-ups and messaging."
+                "payments, calendar follow-ups, knowledge-base "
+                "questions and messaging."
             )
         )
 

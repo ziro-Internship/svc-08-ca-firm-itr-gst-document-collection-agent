@@ -10,6 +10,9 @@ from app.tools.example_tool import (
     check_missing_documents,
 )
 
+from app.tools.knowledge import search_knowledge_base
+
+
 # Tools available to the agent
 TOOLS = [
     lookup_client,
@@ -19,7 +22,9 @@ TOOLS = [
     get_calendar_events,
     lookup_document,
     check_missing_documents,
+    search_knowledge_base,
 ]
+
 
 # Tools requiring human approval
 NEEDS_APPROVAL = {
