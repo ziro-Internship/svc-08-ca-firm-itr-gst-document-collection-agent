@@ -4,6 +4,10 @@ from app.tools.example_tool import (
     lookup_client,
     search_records,
     send_message,
+    get_payment_status,
+    get_calendar_events,
+    lookup_document,
+    check_missing_documents,
 )
 
 # Tools available to the agent
@@ -11,6 +15,10 @@ TOOLS = [
     lookup_client,
     search_records,
     send_message,
+    get_payment_status,
+    get_calendar_events,
+    lookup_document,
+    check_missing_documents,
 ]
 
 # Tools requiring human approval
