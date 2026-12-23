@@ -51,7 +51,6 @@ def build_graph(llm=None, checkpointer=None):
     g.add_edge("tools", "agent")
     return g.compile(checkpointer=checkpointer or MemorySaver())
 
-
 if __name__ == "__main__":
     from dotenv import load_dotenv
     from langchain_core.messages import HumanMessage
@@ -59,16 +58,33 @@ if __name__ == "__main__":
     load_dotenv()
     graph = build_graph()
     config = {"configurable": {"thread_id": "cli"}}
+
     print("Type a message (Ctrl+C to stop).")
+
     while True:
-        out = graph.invoke({"messages": [HumanMessage(content=input("> "))]}, config)
+        user_input = input("> ").strip()
+
+        if not user_input:
+            continue
+
+        out = graph.invoke(
+            {"messages": [HumanMessage(content=user_input)]},
+            config
+        )
+
         if out.get("pending_action"):
             print(f"Needs your approval: {out['pending_action']}")
+
             if input("Approve? (y/n) ").strip().lower() == "y":
-                graph.update_state(config, {"approved": True}, as_node="agent")
+                graph.update_state(
+                    config,
+                    {"approved": True},
+                    as_node="agent"
+                )
                 out = graph.invoke(None, config)
             else:
                 graph.update_state(config, {"pending_action": None})
                 print("Okay, cancelled.")
                 continue
+
         print(out["messages"][-1].content)
