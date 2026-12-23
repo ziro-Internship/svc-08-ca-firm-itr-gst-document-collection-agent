@@ -45,3 +45,38 @@ def test_chat_and_approve():
 
     assert "(demo) message to Asha" in result["reply"]
     assert result["pending_action"] is None
+def test_chat_returns_structured_response():
+    response = client.post(
+        "/chat",
+        json={
+            "thread_id": "structured1",
+            "message": "hello",
+        },
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["status"] == "success"
+    assert "message" in result
+    assert "data" in result
+    assert result["requires_approval"] is False
+
+
+def test_pending_action_returns_structured_response():
+    response = client.post(
+        "/chat",
+        json={
+            "thread_id": "structured2",
+            "message": "send Asha: Please submit your Form 16",
+        },
+    )
+
+    assert response.status_code == 200
+
+    result = response.json()
+
+    assert result["status"] == "pending"
+    assert result["requires_approval"] is True
+    assert result["pending_action"]["name"] == "send_message"

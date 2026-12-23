@@ -29,3 +29,44 @@ def test_risky_tool_waits_for_approval():
 def test_plain_question_gets_an_answer():
     out = run(build_graph(OfflineLLM()), "t3", "hello")
     assert out["messages"][-1].content
+
+
+def test_payment_tool_calling():
+    out = run(
+        build_graph(OfflineLLM()),
+        "t4",
+        "Show payment status for C0001",
+    )
+
+    assert "Here is what I found" in out["messages"][-1].content
+    assert "PAY001" in out["messages"][-1].content
+
+
+def test_calendar_tool_calling():
+    out = run(
+        build_graph(OfflineLLM()),
+        "t5",
+        "Show calendar follow-ups",
+    )
+
+    assert "Here is what I found" in out["messages"][-1].content
+
+
+def test_document_tool_calling():
+    out = run(
+        build_graph(OfflineLLM()),
+        "t6",
+        "Show documents for C0001",
+    )
+
+    assert "Here is what I found" in out["messages"][-1].content
+
+
+def test_missing_document_tool_calling():
+    out = run(
+        build_graph(OfflineLLM()),
+        "t7",
+        "Find missing documents for C0001",
+    )
+
+    assert "Here is what I found" in out["messages"][-1].content
