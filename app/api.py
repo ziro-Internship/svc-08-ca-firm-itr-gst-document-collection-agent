@@ -647,10 +647,7 @@ input.addEventListener("keydown", event => {
 
 @app.get("/health")
 def health():
-    return {
-        "ok": True,
-        "service": "CA Document Collection Agent",
-    }
+    return {"ok": True}
 
 
 # ---------------------------------------------------------
