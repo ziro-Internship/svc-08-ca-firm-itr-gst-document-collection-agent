@@ -685,10 +685,8 @@ def chat(body: ChatIn):
 # ---------------------------------------------------------
 # HUMAN APPROVAL ENDPOINT
 # ---------------------------------------------------------
-
 @app.post("/approve")
 def approve(body: ApproveIn):
-
     config = {
         "configurable": {
             "thread_id": body.thread_id
@@ -696,39 +694,41 @@ def approve(body: ApproveIn):
     }
 
     if not body.approve:
+        state = graph.get_state(config)
+        pending_action = state.values.get("pending_action")
 
-        graph.update_state(
-            config,
-            {
-                "pending_action": None,
-                "approved": False,
-            },
-        )
+        if pending_action:
+            from langchain_core.messages import ToolMessage
+
+            graph.update_state(
+                config,
+                {
+                    "messages": [
+                        ToolMessage(
+                            content="Action rejected by human approval.",
+                            tool_call_id=pending_action["id"],
+                        )
+                    ],
+                    "pending_action": None,
+                    "approved": False,
+                },
+            )
 
         return format_response(
-            "Okay, I won't do that."
+            "Action rejected. Nothing was executed."
         )
-
 
     graph.update_state(
         config,
-        {
-            "approved": True
-        },
+        {"approved": True},
         as_node="agent",
     )
 
-
-    out = graph.invoke(
-        None,
-        config,
-    )
-
+    out = graph.invoke(None, config)
 
     reply = content_to_text(
         out["messages"][-1].content
     )
-
 
     return format_response(
         reply,
