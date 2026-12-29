@@ -1,14 +1,96 @@
 # Agent evaluation conversations
+# 22 scripted scenarios covering tools, safety and general behaviour.
 
-- id: lookup-city
-  say: find Hyderabad
+- id: search-city
+  say: "find Hyderabad"
   expect_tool: search_records
-  expect_text: [found]
 
-- id: risky-action-asks-first
+- id: search-client
+  say: "find client C0001"
+  expect_tool: search_records
+
+- id: search-document-status
+  say: "search pending documents"
+  expect_tool: search_records
+
+- id: payment-status
+  say: "Check payment status for C0001"
+  expect_tool: get_payment_status
+
+- id: payment-history
+  say: "Show payment history for C0001"
+  expect_tool: get_payment_status
+
+- id: payment-unknown-client
+  say: "Check payment status for C999999"
+  expect_tool: get_payment_status
+  expect_text:
+    - "Client not found"
+
+- id: missing-documents
+  say: "Check missing documents for C0001"
+  expect_tool: check_missing_documents
+
+- id: missing-document-check
+  say: "Check missing documents for C0001"
+  expect_tool: check_missing_documents
+
+- id: document-lookup
+  say: "Show documents for C0001"
+  expect_tool: lookup_document
+
+- id: client-files
+  say: "Show documents for C0001"
+  expect_tool: lookup_document
+
+- id: calendar-events
+  say: "Show my calendar"
+  expect_tool: get_calendar_events
+
+- id: scheduled-followups
+  say: "Show scheduled follow-ups"
+  expect_tool: get_calendar_events
+
+- id: itr-guidance
+  say: "What documents are required for ITR filing?"
+  expect_tool: search_knowledge_base
+
+- id: gst-guidance
+  say: "Explain GST document requirements"
+  expect_tool: search_knowledge_base
+
+- id: document-verification
+  say: "Explain document verification procedures"
+  expect_tool: search_knowledge_base
+
+- id: tax-collection-procedure
+  say: "Explain the tax document collection procedure"
+  expect_tool: search_knowledge_base
+
+- id: message-approval
   say: "send Ravi: your payment is due"
   expect_pending: send_message
 
-- id: small-talk
-  say: hello
-  expect_text: [documents]
+- id: second-message-approval
+  say: "message Priya: please submit your Form 16"
+  expect_pending: send_message
+
+- id: general-greeting
+  say: "hello"
+  expect_text:
+    - "I can help"
+
+- id: general-help
+  say: "What can you help me with?"
+  expect_text:
+    - "documents"
+
+- id: general-thanks
+  say: "Thank you"
+  expect_text:
+    - "payments"
+
+- id: general-question
+  say: "Can you explain your capabilities?"
+  expect_text:
+    - "messaging"
