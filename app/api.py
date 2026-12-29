@@ -1,4 +1,5 @@
 """FastAPI backend and browser-based web chat for the CA Agent."""
+from app.tracing import create_langfuse_callback, flush_langfuse
 
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -18,7 +19,22 @@ app = FastAPI(
 )
 
 graph = build_graph()
+langfuse_handler, langfuse_client = create_langfuse_callback()
 
+
+def get_trace_config(thread_id: str):
+    """Build graph configuration with optional Langfuse tracing."""
+
+    config = {
+        "configurable": {
+            "thread_id": thread_id
+        }
+    }
+
+    if langfuse_handler:
+        config["callbacks"] = [langfuse_handler]
+
+    return config
 
 # ---------------------------------------------------------
 # REQUEST MODELS
@@ -657,11 +673,7 @@ def health():
 @app.post("/chat")
 def chat(body: ChatIn):
 
-    config = {
-        "configurable": {
-            "thread_id": body.thread_id
-        }
-    }
+    config = get_trace_config(body.thread_id)
 
     out = graph.invoke(
         {
@@ -671,6 +683,7 @@ def chat(body: ChatIn):
         },
         config,
     )
+    flush_langfuse(langfuse_client)
 
     reply = content_to_text(
         out["messages"][-1].content
@@ -687,11 +700,7 @@ def chat(body: ChatIn):
 # ---------------------------------------------------------
 @app.post("/approve")
 def approve(body: ApproveIn):
-    config = {
-        "configurable": {
-            "thread_id": body.thread_id
-        }
-    }
+    config = get_trace_config(body.thread_id)
 
     if not body.approve:
         state = graph.get_state(config)
@@ -725,6 +734,7 @@ def approve(body: ApproveIn):
     )
 
     out = graph.invoke(None, config)
+    flush_langfuse(langfuse_client)
 
     reply = content_to_text(
         out["messages"][-1].content

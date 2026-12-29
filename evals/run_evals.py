@@ -195,11 +195,6 @@ def main() -> int:
         "",
     ])
 
-    (ROOT / "EVALS.md").write_text(
-        report,
-        encoding="utf-8",
-    )
-
     # Keep the existing report location compatible.
     (ROOT / "evals" / "report.md").write_text(
         report,
