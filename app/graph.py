@@ -1,7 +1,8 @@
 """The agent graph with human approval and firm-scoped tool execution."""
 
-import os
 from pathlib import Path
+
+from app.client_config import configured_firm_id
 
 from langchain_core.messages import (
     AIMessage,
@@ -41,16 +42,6 @@ FIRM_SCOPED_TOOLS = {
     "lookup_document",
     "check_missing_documents",
 }
-
-
-def configured_firm_id() -> str:
-    """Return the trusted firm scope for this deployment.
-
-    CA_FIRM_ID defaults to F001 for the supplied single-firm demo data.
-    Multi-tenant deployments must derive this value from authenticated
-    user/session context instead of a shared environment variable.
-    """
-    return os.getenv("CA_FIRM_ID", "F001").strip()
 
 
 def same_action(first: dict, second: dict) -> bool:

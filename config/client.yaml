@@ -1,11 +1,15 @@
-# Day 17: everything that changes from one business to the next lives here, not in code.
-client_name: Demo Client
-business_type: <e.g. college, restaurant, hostel, clinic>
+# Day 17: Client-specific deployment configuration
+
+firm_id: F001
+firm_name: ABC Tax Consultants
+
+business_type: CA Firm
 city: Hyderabad
 language: en
 timezone: Asia/Kolkata
 contact_hours: "09:00-21:00"
 currency: INR
-# Actions that always need a human "yes" first
+
+# Client-facing actions always require human approval.
 needs_approval:
   - send_message
