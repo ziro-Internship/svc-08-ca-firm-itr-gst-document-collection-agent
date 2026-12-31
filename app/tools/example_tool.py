@@ -6,6 +6,8 @@ from typing import Any
 
 from langchain_core.tools import tool
 
+from app import document_service
+
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
@@ -175,18 +177,54 @@ def get_calendar_events(firm_id: str, client_id: str = "") -> str:
 
 @tool
 def lookup_document(client_id: str, firm_id: str) -> str:
-    """Retrieve documents submitted by a particular client."""
+    """Retrieve synthetic and uploaded documents for a client."""
     client = _find_client(client_id.strip(), firm_id.strip())
 
     if client is None:
         return json.dumps({"error": "Client not found"})
 
-    documents = [
+    synthetic_documents = [
         document for document in _load_records("documents.json")
         if document.get("client_id") == client_id.strip()
     ]
 
-    return json.dumps(documents, ensure_ascii=False)
+    try:
+        uploaded_documents = document_service.list_documents(client_id.strip())
+    except document_service.DocumentServiceError:
+        uploaded_documents = []
+        uploaded_error = (
+            "Uploaded document metadata is currently unavailable."
+        )
+    else:
+        uploaded_error = None
+
+    safe_uploaded_documents = [
+        {
+            "id": document.get("id"),
+            "original_filename": document.get("original_filename"),
+            "category": document.get("category"),
+            "content_type": document.get("content_type"),
+            "size_bytes": document.get("size_bytes"),
+            "uploaded_at": document.get("uploaded_at"),
+            "source": "uploaded",
+            "status": "pending_review",
+            "status_label": "Pending review",
+        }
+        for document in uploaded_documents
+    ]
+
+    response = {
+        "synthetic_documents": synthetic_documents,
+        "uploaded_documents": safe_uploaded_documents,
+        "source_summary": {
+            "synthetic_records": len(synthetic_documents),
+            "uploaded_documents": len(safe_uploaded_documents),
+        },
+    }
+    if uploaded_error:
+        response["uploaded_document_error"] = uploaded_error
+
+    return json.dumps(response, ensure_ascii=False)
 
 
 @tool

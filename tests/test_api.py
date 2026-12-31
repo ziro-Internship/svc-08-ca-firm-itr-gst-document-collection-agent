@@ -9,6 +9,17 @@ from app.llm import OfflineLLM
 api_module = importlib.import_module("app.api")
 api_module.graph = build_graph(OfflineLLM())
 
+staff = api_module.Staff(
+    auth_user_id="user-1",
+    name="Test CA",
+    email="ca@example.com",
+    firm_id="F001",
+    role="CA",
+    status="active",
+)
+api_module.app.dependency_overrides[api_module.get_current_staff] = lambda: staff
+api_module.app.dependency_overrides[api_module.require_csrf] = lambda: None
+
 client = TestClient(api_module.app)
 
 
@@ -17,6 +28,14 @@ def test_health():
 
     assert response.status_code == 200
     assert response.json() == {"ok": True}
+
+
+def test_dashboard_has_no_notification_bell():
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "notification-button" not in response.text
+    assert "notification-badge" not in response.text
 
 
 def test_chat_and_approve():
@@ -178,7 +197,7 @@ def test_rejected_action_is_not_executed():
     assert "rejected" in result["reply"].lower()
 
     state = api_module.graph.get_state(
-        {"configurable": {"thread_id": "reject-api-1"}}
+        {"configurable": {"thread_id": "F001:reject-api-1"}}
     )
 
     assert state.values.get("pending_action") is None

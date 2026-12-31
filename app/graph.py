@@ -53,9 +53,12 @@ def same_action(first: dict, second: dict) -> bool:
     )
 
 
-def normalize_firm_scope(reply: AIMessage) -> AIMessage:
+def normalize_firm_scope(
+    reply: AIMessage,
+    trusted_firm_id: str | None = None,
+) -> AIMessage:
     """Replace model-generated firm IDs with the trusted deployment scope."""
-    trusted_firm_id = configured_firm_id()
+    trusted_firm_id = trusted_firm_id or configured_firm_id()
     normalized_calls = []
 
     for call in reply.tool_calls:
@@ -126,11 +129,16 @@ def validate_tool_calls(tool_calls: list[dict]) -> str | None:
 def build_graph(llm=None, checkpointer=None):
     model = (llm or get_llm()).bind_tools(TOOLS)
 
-    def agent(state: AgentState):
+    def agent(state: AgentState, config):
+        configurable = config.get("configurable", {})
+        trusted_firm_id = (
+            configurable.get("firm_id")
+            or configured_firm_id()
+        )
         firm_context = SystemMessage(
             content=(
                 "Trusted firm context for this deployment: "
-                f"{configured_firm_id()}. "
+                f"{trusted_firm_id}. "
                 "For every firm-scoped tool, use this exact firm ID. "
                 "Do not invent, expand, or alter the firm ID."
             )
@@ -156,7 +164,7 @@ def build_graph(llm=None, checkpointer=None):
         ])
 
         if isinstance(reply, AIMessage) and reply.tool_calls:
-            reply = normalize_firm_scope(reply)
+            reply = normalize_firm_scope(reply, trusted_firm_id)
 
         return {"messages": [reply]}
 

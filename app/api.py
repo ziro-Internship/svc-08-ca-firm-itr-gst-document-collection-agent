@@ -1,12 +1,27 @@
 """FastAPI backend and responsive browser-based chat for the CA Agent."""
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from langchain_core.messages import HumanMessage, ToolMessage
 from pydantic import BaseModel, Field
+from starlette.middleware.httpsredirect import HTTPSRedirectMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from html import escape as html_escape
+import io
+import os
+import re
+import secrets
+import zipfile
+from pathlib import Path
+from urllib.parse import urlparse
 
 from app.graph import build_graph
+from app import auth, document_service, registration, storage
+from app.auth import PlatformAdmin, Staff
+from app.client_config import configured_firm_id
 from app.schemas import AgentResponse
 from app.tracing import create_langfuse_callback, flush_langfuse
 
@@ -22,13 +37,58 @@ app = FastAPI(
     version="1.0.0",
 )
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+if os.getenv("FORCE_HTTPS_REDIRECT", "").strip().lower() == "true":
+    app.add_middleware(HTTPSRedirectMiddleware)
+
+trusted_hosts = [
+    host.strip()
+    for host in os.getenv("TRUSTED_HOSTS", "").split(",")
+    if host.strip()
+]
+if trusted_hosts:
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=trusted_hosts,
+    )
+
+
+@app.exception_handler(auth.AuthError)
+async def auth_error_handler(request: Request, exc: auth.AuthError):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": str(exc)},
+    )
+
 graph = build_graph()
 langfuse_handler, langfuse_client = create_langfuse_callback()
 
 
-def get_trace_config(thread_id: str):
+def get_trace_config(thread_id: str, firm_id: str):
     """Build graph configuration with optional Langfuse tracing."""
-    config = {"configurable": {"thread_id": thread_id}}
+    config = {
+        "configurable": {
+            "thread_id": f"{firm_id}:{thread_id}",
+            "firm_id": firm_id,
+        }
+
+    }
 
     if langfuse_handler:
         config["callbacks"] = [langfuse_handler]
@@ -48,6 +108,27 @@ class ChatIn(BaseModel):
 class ApproveIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
     approve: bool
+
+
+class LoginIn(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=256)
+    remember: bool = False
+
+
+class RegistrationIn(BaseModel):
+    ca_name: str = Field(min_length=1, max_length=150)
+    email: str = Field(min_length=3, max_length=254)
+    phone: str = Field(min_length=7, max_length=30)
+    firm_name: str = Field(min_length=1, max_length=200)
+    city: str = Field(min_length=1, max_length=100)
+    state: str = Field(min_length=1, max_length=100)
+    registration_number: str = Field(min_length=1, max_length=100)
+    website: str = Field(default="", max_length=300)
+
+
+class RejectRegistrationIn(BaseModel):
+    reason: str = Field(default="", max_length=1000)
 
 
 # =============================================================================
@@ -105,13 +186,471 @@ def format_response(reply: str, pending_action=None):
 
 
 # =============================================================================
-# WEB CHAT INTERFACE
+# AUTHENTICATION AND WEB CHAT INTERFACE
 # =============================================================================
 
+def _secure_cookie(request: Request) -> bool:
+    return (
+        os.getenv("ENVIRONMENT", "development").strip().lower() == "production"
+        or os.getenv("RENDER", "").strip().lower() == "true"
+        or request.url.scheme == "https"
+    )
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    for name in ("ca_access", "ca_refresh", "ca_remember", "ca_csrf"):
+        response.delete_cookie(name, path="/")
+
+
+def _clear_platform_admin_cookies(response: Response) -> None:
+    for name in ("pa_access", "pa_refresh", "pa_csrf"):
+        response.delete_cookie(name, path="/")
+
+
+def _set_session_cookies(
+    response: Response,
+    request: Request,
+    session: auth.AuthSession,
+    remember: bool,
+) -> None:
+    secure = _secure_cookie(request)
+    response.set_cookie(
+        "ca_access",
+        session.access_token,
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+        path="/",
+        max_age=session.expires_in,
+    )
+    response.set_cookie(
+        "ca_refresh",
+        session.refresh_token,
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+        path="/",
+        max_age=2592000 if remember else None,
+    )
+    response.set_cookie(
+        "ca_remember",
+        "1" if remember else "0",
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+        path="/",
+        max_age=2592000 if remember else None,
+    )
+
+
+async def get_current_staff(
+    request: Request,
+    response: Response,
+) -> Staff:
+    """Verify the browser session and trusted active membership."""
+
+    access_token = request.cookies.get("ca_access")
+    authorization = request.headers.get("Authorization", "")
+    if authorization.lower().startswith("bearer "):
+        access_token = authorization[7:].strip()
+
+    refresh_token = request.cookies.get("ca_refresh")
+    remember = request.cookies.get("ca_remember") == "1"
+
+    if not access_token:
+        raise auth.AuthError("Authentication required.", 401)
+
+    try:
+        user = auth.get_user(access_token)
+    except auth.AuthError as exc:
+        if exc.status_code != 401 or not refresh_token:
+            _clear_auth_cookies(response)
+            raise
+        try:
+            session = auth.refresh_session(refresh_token)
+            _set_session_cookies(response, request, session, remember)
+            user = auth.get_user(session.access_token)
+            access_token = session.access_token
+        except auth.AuthError:
+            _clear_auth_cookies(response)
+            raise auth.AuthError("Session expired. Please sign in again.", 401)
+
+    staff = auth.get_staff(user["id"])
+    if staff.status != "active":
+        raise auth.AuthError("This CA staff account is inactive.", 403)
+    return staff
+
+
+async def get_current_platform_admin(
+    request: Request,
+    response: Response,
+) -> PlatformAdmin:
+    access_token = request.cookies.get("pa_access")
+    refresh_token = request.cookies.get("pa_refresh")
+    if not access_token:
+        raise auth.AuthError("Platform administrator authentication required.", 401)
+    try:
+        user = auth.get_user(access_token)
+    except auth.AuthError as exc:
+        if exc.status_code != 401 or not refresh_token:
+            _clear_platform_admin_cookies(response)
+            raise
+        try:
+            session = auth.refresh_session(refresh_token)
+            response.set_cookie(
+                "pa_access",
+                session.access_token,
+                httponly=True,
+                secure=_secure_cookie(request),
+                samesite="lax",
+                path="/",
+                max_age=session.expires_in,
+            )
+            response.set_cookie(
+                "pa_refresh",
+                session.refresh_token,
+                httponly=True,
+                secure=_secure_cookie(request),
+                samesite="lax",
+                path="/",
+                max_age=2592000,
+            )
+            user = auth.get_user(session.access_token)
+        except auth.AuthError:
+            _clear_platform_admin_cookies(response)
+            raise auth.AuthError("Administrator session expired.", 401)
+    return auth.get_platform_admin(user["id"])
+
+
+def require_csrf(request: Request) -> None:
+    """Validate the CSRF double-submit token for cookie-auth requests."""
+
+    cookie_token = request.cookies.get("ca_csrf")
+    header_token = request.headers.get("X-CSRF-Token")
+    if not cookie_token or not header_token or not secrets.compare_digest(
+        cookie_token,
+        header_token,
+    ):
+        raise HTTPException(status_code=403, detail="Invalid CSRF token.")
+
+
+def require_platform_admin_csrf(request: Request) -> None:
+    cookie_token = request.cookies.get("pa_csrf")
+    header_token = request.headers.get("X-CSRF-Token")
+    if not cookie_token or not header_token or not secrets.compare_digest(
+        cookie_token,
+        header_token,
+    ):
+        raise HTTPException(status_code=403, detail="Invalid CSRF token.")
+
+
+LOGIN_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CA Desk | Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#0b3328;--green2:#146c50;--mint:#edf8f1;--ink:#1a2620;--muted:#68766e;--border:#dce5df}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#f7faf8,#edf8f1);font-family:"DM Sans",sans-serif;color:var(--ink)}
+    .login{width:min(420px,calc(100vw - 32px));padding:30px;border:1px solid var(--border);border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(11,51,40,.12)}
+    .brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:44px;height:44px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:Manrope,sans-serif;font-weight:800}.title{font-family:Manrope,sans-serif;font-size:20px;font-weight:800}.subtitle{font-size:12px;color:var(--muted)}
+    h1{font-family:Manrope,sans-serif;font-size:22px;margin:0 0 6px}.intro{font-size:13px;color:var(--muted);margin:0 0 22px}
+    label{display:grid;gap:6px;font-size:12px;font-weight:700;margin-top:14px}.field{height:42px;padding:0 12px;border:1px solid var(--border);border-radius:7px;font:inherit}.password-wrap{position:relative}.password-wrap .field{width:100%;padding-right:45px}.show-password{position:absolute;right:8px;top:8px;border:0;background:transparent;color:var(--green2);font-size:12px;font-weight:700;cursor:pointer}
+    .remember{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--muted)}.remember input{accent-color:var(--green2)}
+    .submit{width:100%;height:42px;margin-top:18px;border:0;border-radius:7px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.submit:disabled{opacity:.65;cursor:wait}
+    .error{min-height:18px;margin-top:12px;color:#991b1b;font-size:12px}.note{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+    .register-link{display:block;margin-top:16px;text-align:center;color:var(--green2);font-size:13px;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main class="login">
+    <div class="brand"><div class="logo">CA</div><div><div class="title">CA Desk</div><div class="subtitle">CA Firm Assistant</div></div></div>
+    <h1>CA staff sign in</h1>
+    <p class="intro">Sign in with your authorised CA Desk account.</p>
+    <form id="loginForm">
+      <label>Email address<input class="field" id="email" type="email" autocomplete="email" required></label>
+      <label>Password<div class="password-wrap"><input class="field" id="password" type="password" autocomplete="current-password" required><button class="show-password" id="showPassword" type="button">Show</button></div></label>
+      <label class="remember"><input id="remember" type="checkbox">Remember me on this device</label>
+      <button class="submit" id="submit" type="submit">Sign In</button>
+      <div class="error" id="error" role="alert" aria-live="polite"></div>
+    </form>
+    <div class="note">CA accounts are created or invited by an authorised administrator. Public self-registration is not available.</div>
+    <a class="register-link" href="/register">New to CA Desk? Register Your Firm</a>
+  </main>
+  <script>
+    const form=document.getElementById("loginForm"),submit=document.getElementById("submit"),error=document.getElementById("error"),password=document.getElementById("password");
+    document.getElementById("showPassword").addEventListener("click",()=>{const show=password.type==="password";password.type=show?"text":"password";document.getElementById("showPassword").textContent=show?"Hide":"Show"});
+    form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Signing in...";error.textContent="";
+      try{const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value.trim(),password:password.value,remember:document.getElementById("remember").checked})});const data=await response.json();if(!response.ok)throw new Error(data.detail||"Sign-in failed.");window.location.reload();}
+      catch(exc){error.textContent=exc.message;}finally{submit.disabled=false;submit.textContent="Sign In";}
+    });
+
+  </script>
+</body>
+</html>"""
+
+
+REGISTER_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CA Desk | Register Your Firm</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#0b3328;--green2:#146c50;--mint:#edf8f1;--ink:#1a2620;--muted:#68766e;--border:#dce5df}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(135deg,#f7faf8,#edf8f1);font-family:"DM Sans",sans-serif;color:var(--ink)}.page{width:min(760px,calc(100vw - 32px));margin:36px auto;padding:28px;border:1px solid var(--border);border-radius:14px;background:#fff;box-shadow:0 18px 50px rgba(11,51,40,.12)}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:Manrope,sans-serif;font-weight:800}.title{font-family:Manrope,sans-serif;font-size:20px;font-weight:800}.back{display:inline-block;margin:20px 0;color:var(--green2);font-weight:700;text-decoration:none}h1{font-family:Manrope,sans-serif;margin:0 0 6px}.intro{color:var(--muted);font-size:13px;margin-bottom:22px}.section{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}.section h2{font-family:Manrope,sans-serif;font-size:15px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:grid;gap:6px;font-size:12px;font-weight:700}input{height:42px;padding:0 12px;border:1px solid var(--border);border-radius:7px;font:inherit}.submit{width:100%;height:43px;margin-top:22px;border:0;border-radius:7px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.submit:disabled{opacity:.65}.status{min-height:22px;margin-top:12px;color:var(--green2);font-size:13px}.status.error{color:#991b1b}.note{font-size:11px;color:var(--muted)}@media(max-width:600px){.page{margin:16px auto;padding:20px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="page">
+<div class="brand"><div class="logo">CA</div><div><div class="title">CA Desk</div><div class="subtitle">CA Firm Assistant</div></div></div>
+<a class="back" href="/"><span class="back-arrow" aria-hidden="true">&larr;</span><span>Back to Sign In</span></a>
+<h1>Register Your Firm</h1><p class="intro">Submit your CA firm details for platform administrator review. Registration requires approval before account credentials are issued.</p>
+<form id="registrationForm">
+<div class="section"><h2>CA Details</h2><div class="grid">
+<label>CA full name<input name="ca_name" required maxlength="150"></label>
+<label>Professional email<input name="email" type="email" required maxlength="254"></label>
+<label>Phone number<input name="phone" type="tel" required maxlength="30"></label>
+</div></div>
+<div class="section"><h2>Firm Details</h2><div class="grid">
+<label>CA firm name<input name="firm_name" required maxlength="200"></label>
+<label>City<input name="city" required maxlength="100"></label>
+<label>State<input name="state" required maxlength="100"></label>
+<label>Firm registration number<input name="registration_number" required maxlength="100"></label>
+<label>Firm website (optional)<input name="website" type="url" maxlength="300" placeholder="https://"></label>
+</div></div>
+<div class="section"><h2>Account Details</h2><p class="note">Password credentials are not collected here. After approval, Supabase will send a secure invitation for password setup.</p></div>
+<button class="submit" id="submit" type="submit">Submit Registration Request</button>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+</form>
+</main>
+<script>
+const form=document.getElementById("registrationForm"),submit=document.getElementById("submit"),status=document.getElementById("status");
+form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Submitting...";status.className="status";status.textContent="";
+const data=Object.fromEntries(new FormData(form).entries());try{const response=await fetch("/api/registration-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||"Registration request failed.");status.textContent=result.message;form.reset();}catch(error){status.className="status error";status.textContent=error.message;}finally{submit.disabled=false;submit.textContent="Submit Registration Request";}
+});
+</script>
+</body></html>"""
+
+
+STAFF_LOGIN_DESIGN = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CA Desk | CA Staff Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#064E3B;--teal:#008C7A;--mint:#F2FAF7;--ink:#172B26;--muted:#64746E;--border:#DCEBE5}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;background:var(--mint);font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
+    body::before,body::after{content:"";position:fixed;width:78vw;height:38vw;border-radius:50%;background:#DFF3EA;opacity:.72;z-index:-1}
+    body::before{left:-24vw;bottom:-24vw}body::after{right:-26vw;top:-25vw;background:#E7F7F1}
+    .shape{position:fixed;inset:auto -10vw -20vw auto;width:60vw;height:35vw;border:1px solid #B8DED2;border-radius:50%;transform:rotate(-12deg);z-index:-1}
+    .card{width:min(590px,calc(100vw - 32px));padding:34px 42px 38px;border:1px solid var(--border);border-top:4px solid var(--teal);border-radius:16px;background:#fff;box-shadow:0 22px 55px rgba(6,78,59,.14)}
+    .brand{display:flex;justify-content:center;margin-bottom:18px}.brand-logo{width:240px;height:auto;display:block;object-fit:contain}
+    h1{font-family:Manrope,sans-serif;font-size:30px;line-height:1.2;text-align:center;margin:0}.subtitle{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 26px}
+    label{display:grid;gap:7px;font-size:12px;font-weight:700;margin-top:15px}.field-wrap{position:relative}.field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#64746E;fill:none;stroke-width:1.8}.field{width:100%;height:48px;padding:0 44px;border:1px solid #CADDD5;border-radius:8px;background:#fff;font:inherit;color:var(--ink);outline:none}.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,122,.10)}
+    .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#64746E;cursor:pointer;padding:6px}.toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+    .remember{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--muted)}.remember input{accent-color:var(--teal)}
+    .submit{width:100%;height:48px;margin-top:22px;border:0;border-radius:8px;background:var(--green);color:#fff;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(6,78,59,.18)}.submit:disabled{opacity:.65;cursor:wait}
+    .error{min-height:20px;margin-top:12px;color:#DC2626;font-size:12px;text-align:center}.register-link{display:block;margin-top:14px;text-align:center;color:var(--teal);font-size:13px;font-weight:700;text-decoration:none}
+    @media(max-width:600px){body{overflow:auto;padding:20px 0}.card{padding:26px 22px;width:calc(100vw - 24px)}h1{font-size:24px}.brand-logo{width:210px}}
+  </style>
+</head>
+<body><div class="shape"></div><main class="card">
+  <div class="brand"><img class="brand-logo" src="/static/ca-desk-logo-login.png" alt="CA Desk - CA Firm Assistant"></div>
+  <h1>CA Staff Sign In</h1><p class="subtitle">Sign in with your authorised CA Desk account.</p>
+  <form id="loginForm">
+    <label>Email address<div class="field-wrap"><svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input class="field" id="email" type="email" autocomplete="email" required></div></label>
+    <label>Password<div class="field-wrap"><svg class="field-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input class="field" id="password" type="password" autocomplete="current-password" required><button class="toggle" id="showPassword" type="button" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+    <label class="remember"><input id="remember" type="checkbox">Remember me on this device</label>
+    <button class="submit" id="submit" type="submit">Sign In</button><div class="error" id="error" role="alert" aria-live="polite"></div>
+  </form>
+  <a class="register-link" href="/register">New to CA Desk? Register Your Firm</a>
+</main>
+<script>
+const form=document.getElementById("loginForm"),submit=document.getElementById("submit"),error=document.getElementById("error"),password=document.getElementById("password");
+document.getElementById("showPassword").addEventListener("click",()=>{const show=password.type==="password";password.type=show?"text":"password";document.getElementById("showPassword").setAttribute("aria-label",show?"Hide password":"Show password");});
+form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Signing in...";error.textContent="";
+try{const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value.trim(),password:password.value,remember:document.getElementById("remember").checked})});const data=await response.json();if(!response.ok)throw new Error(data.detail||"Sign-in failed.");window.location.reload();}
+catch(exc){error.textContent=exc.message;}finally{submit.disabled=false;submit.textContent="Sign In";}
+});
+</script>
+</body></html>"""
+
+
+STAFF_REGISTER_DESIGN = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CA Desk | Register Your Firm</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#064E3B;--teal:#008C7A;--mint:#F2FAF7;--ink:#172B26;--muted:#64746E;--border:#DCEBE5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--mint);font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
+body::before,body::after{content:"";position:fixed;width:78vw;height:38vw;border-radius:50%;background:#DFF3EA;opacity:.72;z-index:-1}body::before{left:-24vw;bottom:-24vw}body::after{right:-26vw;top:-25vw;background:#E7F7F1}
+.page{width:min(760px,calc(100vw - 32px));margin:36px auto;padding:28px;border:1px solid var(--border);border-top:4px solid var(--teal);border-radius:16px;background:#fff;box-shadow:0 18px 50px rgba(6,78,59,.12)}.brand{display:flex;justify-content:center;margin-bottom:10px}.brand-logo{width:240px;height:auto;display:block;object-fit:contain}.back{display:inline-flex;align-items:center;gap:7px;margin:10px 0 18px;padding:8px 13px;border:1px solid #C8E5D7;border-radius:8px;background:#E8F5EF;color:#064E3B;font-size:13px;font-weight:600;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}.back:hover{background:#D8EEE4;border-color:#A8D5C2;color:#064E3B}.back:focus-visible{outline:2px solid #008C7A;outline-offset:2px}.back-arrow{font-size:18px;line-height:1}h1{font-family:Manrope,sans-serif;font-size:27px;text-align:center;margin:0 0 6px}.intro{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}.section{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}.section h2{font-family:Manrope,sans-serif;font-size:15px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:grid;gap:6px;font-size:12px;font-weight:700}input{height:42px;padding:0 12px;border:1px solid #CADDD5;border-radius:8px;font:inherit;outline:none}input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,140,122,.10)}.submit{width:100%;height:43px;margin-top:22px;border:0;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.submit:disabled{opacity:.65}.status{min-height:22px;margin-top:12px;color:#15803D;font-size:13px}.status.error{color:#DC2626}.note{font-size:11px;color:var(--muted)}
+@media(max-width:600px){.page{margin:16px auto;padding:20px;width:calc(100vw - 24px)}.grid{grid-template-columns:1fr}.brand-logo{width:210px}h1{font-size:23px}}
+</style>
+</head>
+<body><main class="page">
+<div class="brand"><img class="brand-logo" src="/static/ca-desk-logo-login.png" alt="CA Desk - CA Firm Assistant"></div>
+<a class="back" href="/"><span class="back-arrow" aria-hidden="true">&larr;</span><span>Back to Sign In</span></a>
+<h1>Register Your Firm</h1><p class="intro">Submit your CA firm details for platform administrator review. Registration requires approval before account credentials are issued.</p>
+<form id="registrationForm">
+<div class="section"><h2>CA Details</h2><div class="grid">
+<label>CA full name<input name="ca_name" required maxlength="150"></label>
+<label>Professional email<input name="email" type="email" required maxlength="254"></label>
+<label>Phone number<input name="phone" type="tel" required maxlength="30"></label>
+</div></div>
+<div class="section"><h2>Firm Details</h2><div class="grid">
+<label>CA firm name<input name="firm_name" required maxlength="200"></label>
+<label>City<input name="city" required maxlength="100"></label>
+<label>State<input name="state" required maxlength="100"></label>
+<label>Firm registration number<input name="registration_number" required maxlength="100"></label>
+<label>Firm website (optional)<input name="website" type="url" maxlength="300" placeholder="https://"></label>
+</div></div>
+<div class="section"><h2>Account Details</h2><p class="note">Password credentials are not collected here. After approval, Supabase will send a secure invitation for password setup.</p></div>
+<button class="submit" id="submit" type="submit">Submit Registration Request</button><div class="status" id="status" role="status" aria-live="polite"></div>
+</form>
+</main>
+<script>
+const form=document.getElementById("registrationForm"),submit=document.getElementById("submit"),status=document.getElementById("status");
+form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Submitting...";status.className="status";status.textContent="";
+const data=Object.fromEntries(new FormData(form).entries());try{const response=await fetch("/api/registration-requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const result=await response.json();if(!response.ok)throw new Error(result.detail||"Registration request failed.");status.textContent=result.message;form.reset();}catch(error){status.className="status error";status.textContent=error.message;}finally{submit.disabled=false;submit.textContent="Submit Registration Request";}
+});
+</script>
+</body></html>"""
+
+
+ADMIN_LOGIN_HTML = r"""<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CA Desk | Platform Admin</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#edf8f1;font-family:Arial,sans-serif;color:#1a2620}.card{width:min(390px,calc(100vw - 32px));padding:28px;border-radius:12px;background:#fff;border:1px solid #dce5df}h1{font-size:22px}.field{display:grid;gap:6px;margin-top:14px;font-weight:bold;font-size:12px}input{height:42px;padding:0 12px;border:1px solid #dce5df;border-radius:7px}.submit{width:100%;height:42px;margin-top:18px;border:0;border-radius:7px;background:#0b3328;color:#fff;font-weight:bold}.error{min-height:20px;color:#991b1b;font-size:12px}</style></head><body><main class="card"><h1>Platform Administrator</h1><p>Authorised platform administrator sign in.</p><form id="form"><label class="field">Email<input id="email" type="email" required></label><label class="field">Password<input id="password" type="password" required></label><button class="submit" id="submit">Sign In</button><div class="error" id="error"></div></form></main><script>const form=document.getElementById("form"),submit=document.getElementById("submit"),error=document.getElementById("error");form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;error.textContent="";try{const r=await fetch("/api/platform-admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email.value.trim(),password:password.value})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Sign-in failed.");location.reload();}catch(x){error.textContent=x.message;}finally{submit.disabled=false}});</script></body></html>"""
+
+
+ADMIN_HTML = r"""<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CA Desk | Platform Administration</title><style>:root{--green:#0b3328;--mint:#edf8f1;--border:#dce5df}*{box-sizing:border-box}body{margin:0;background:#f7f9f8;font-family:Arial,sans-serif;color:#1a2620}.top{height:68px;padding:0 24px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}.brand{font-weight:bold;color:var(--green)}main{max-width:1180px;margin:24px auto;padding:0 16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.panel{border:1px solid var(--border);border-radius:10px;background:#fff;padding:16px}.stat strong{display:block;font-size:24px;color:var(--green)}.panel{margin-top:16px;overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px;border-bottom:1px solid #eaeeeb;text-align:left;white-space:nowrap}th{background:#f0f4f2}.action{border:1px solid #b9d8c6;border-radius:5px;background:var(--mint);color:var(--green);padding:5px 8px;font-weight:bold;cursor:pointer}.details{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:8px;background:#f8faf9}.error{color:#991b1b}.logout{border:0;background:transparent;color:var(--green);font-weight:bold;cursor:pointer}@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.top{padding:0 12px}}</style></head><body><header class="top"><div class="brand">CA Desk · Platform Administration</div><button class="logout" id="logout">Logout</button></header><main><div class="stats"><div class="stat">Total<strong id="total">0</strong></div><div class="stat">Pending<strong id="pending">0</strong></div><div class="stat">Approved<strong id="approved">0</strong></div><div class="stat">Rejected<strong id="rejected">0</strong></div></div><section class="panel"><h2>Firm Registration Requests</h2><div id="status"></div><div style="overflow-x:auto"><table><thead><tr><th>CA name</th><th>Firm name</th><th>Email</th><th>Phone</th><th>City</th><th>Registration number</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div><div class="details" id="details" hidden></div></section></main><script>
+const csrf=()=>{const c=document.cookie.split("; ").find(x=>x.startsWith("pa_csrf="));return c?decodeURIComponent(c.split("=")[1]):""};const status=document.getElementById("status"),rows=document.getElementById("rows"),details=document.getElementById("details");let requests=[];
+async function load(){status.textContent="Loading...";try{const r=await fetch("/api/admin/registration-requests");const d=await r.json();if(!r.ok)throw new Error(d.detail||"Unable to load.");requests=d.requests||[];total.textContent=requests.length;pending.textContent=requests.filter(x=>x.status==="pending").length;approved.textContent=requests.filter(x=>x.status==="approved").length;rejected.textContent=requests.filter(x=>x.status==="rejected").length;rows.textContent="";requests.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML=`<td>${x.ca_name||""}</td><td>${x.firm_name||""}</td><td>${x.email||""}</td><td>${x.phone||""}</td><td>${x.city||""}</td><td>${x.registration_number||""}</td><td>${x.submitted_at?new Date(x.submitted_at).toLocaleString():""}</td><td>${x.status||""}</td><td></td>`;const td=tr.lastElementChild;const view=document.createElement("button");view.className="action";view.textContent="View Details";view.onclick=()=>{details.hidden=false;details.innerHTML=`<b>${x.ca_name||""}</b><br>Firm: ${x.firm_name||""}<br>Email: ${x.email||""}<br>Phone: ${x.phone||""}<br>City/State: ${x.city||""}, ${x.state||""}<br>Registration: ${x.registration_number||""}<br>Website: ${x.website||"—"}<br>Status: ${x.status||""}<br><br>`;if(x.status==="pending"){const approve=document.createElement("button");approve.className="action";approve.textContent="Approve";approve.onclick=()=>approveRequest(x.id);const reject=document.createElement("button");reject.className="action";reject.textContent="Reject";reject.onclick=()=>rejectRequest(x.id);details.append(approve,document.createTextNode(" "),reject);} };td.append(view);rows.append(tr)});status.textContent="";}catch(e){status.className="error";status.textContent=e.message}}
+async function approveRequest(id){if(!confirm("Approve and provision this firm?"))return;status.textContent="Provisioning...";try{const r=await fetch(`/api/admin/registration-requests/${id}/approve`,{method:"POST",headers:{"X-CSRF-Token":csrf()}});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Approval failed.");status.textContent="Request approved and provisioned.";load();}catch(e){status.className="error";status.textContent=e.message}}
+async function rejectRequest(id){const reason=prompt("Optional rejection reason:")||"";status.textContent="Rejecting...";try{const r=await fetch(`/api/admin/registration-requests/${id}/reject`,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf()},body:JSON.stringify({reason})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Rejection failed.");status.textContent="Request rejected.";load();}catch(e){status.className="error";status.textContent=e.message}}
+document.getElementById("logout").onclick=async()=>{await fetch("/api/platform-admin/logout",{method:"POST",headers:{"X-CSRF-Token":csrf()}});location.reload()};
+load();
+</script></body></html>"""
+
+
+ADMIN_LOGIN_DESIGN = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CA Desk | Platform Administrator</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#0b3328;--teal:#0f7a68;--mint:#edf8f1;--ink:#1a2620;--muted:#68766e;--border:#dce5df}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;overflow:hidden;background:#f4fbf8;font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}
+    body::before,body::after{content:"";position:fixed;width:75vw;height:42vw;border-radius:50%;background:#dff3e9;opacity:.72;z-index:-1}
+    body::before{left:-22vw;bottom:-25vw}body::after{right:-22vw;top:-28vw;background:#e8f7f1}
+    .shape{position:fixed;inset:auto -12vw -18vw auto;width:54vw;height:30vw;border:1px solid #b8dfd0;border-radius:50%;transform:rotate(-12deg);z-index:-1}
+    .card{width:min(590px,calc(100vw - 32px));padding:34px 42px 38px;border:1px solid #dce9e3;border-top:4px solid var(--teal);border-radius:16px;background:#fff;box-shadow:0 22px 55px rgba(11,51,40,.14)}
+    .brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px}.brand-logo{width:240px;height:auto;display:block;object-fit:contain}
+    h1{font-family:Manrope,sans-serif;font-size:30px;line-height:1.2;text-align:center;margin:0}.subtitle{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 26px}
+    label{display:grid;gap:7px;font-size:12px;font-weight:700;margin-top:15px}.field-wrap{position:relative}.field-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#68766e;fill:none;stroke-width:1.8}.field{width:100%;height:48px;padding:0 44px;border:1px solid #cbdad2;border-radius:8px;background:#fff;font:inherit;color:var(--ink);outline:none}.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,122,104,.10)}
+    .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#68766e;cursor:pointer;padding:6px}.toggle svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+    .submit{width:100%;height:48px;margin-top:24px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-family:Manrope,sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(15,122,104,.18)}.submit:disabled{opacity:.65;cursor:wait}
+    .error{min-height:20px;margin-top:12px;color:#991b1b;font-size:12px;text-align:center}
+    @media(max-width:600px){body{overflow:auto;padding:20px 0}.card{padding:26px 22px;width:calc(100vw - 24px)}h1{font-size:24px}.logo{width:70px;height:70px;font-size:27px}}
+  </style>
+</head>
+<body>
+  <div class="shape"></div>
+  <main class="card">
+    <div class="brand"><img class="brand-logo" src="/static/ca-desk-logo-login.png" alt="CA Desk - CA Firm Assistant"></div>
+    <h1>Platform Administrator</h1>
+    <p class="subtitle">Authorised platform administrator sign in.</p>
+    <form id="form">
+      <label>Email
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <input class="field" id="email" type="email" autocomplete="email" required>
+        </div>
+      </label>
+      <label>Password
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <input class="field" id="password" type="password" autocomplete="current-password" required>
+          <button class="toggle" id="togglePassword" type="button" aria-label="Show password">
+            <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </label>
+      <button class="submit" id="submit" type="submit">Sign In</button>
+      <div class="error" id="error" role="alert" aria-live="polite"></div>
+    </form>
+  </main>
+  <script>
+    const form=document.getElementById("form"),submit=document.getElementById("submit"),error=document.getElementById("error"),password=document.getElementById("password");
+    document.getElementById("togglePassword").addEventListener("click",()=>{const show=password.type==="password";password.type=show?"text":"password";document.getElementById("togglePassword").setAttribute("aria-label",show?"Hide password":"Show password");});
+    form.addEventListener("submit",async e=>{e.preventDefault();submit.disabled=true;submit.textContent="Signing in...";error.textContent="";
+      try{const r=await fetch("/api/platform-admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value.trim(),password:password.value})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Sign-in failed.");location.reload();}
+      catch(x){error.textContent=x.message;}finally{submit.disabled=false;submit.textContent="Sign In";}
+    });
+  </script>
+</body>
+</html>"""
+
+
+ADMIN_DASHBOARD_DESIGN = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CA Desk | Platform Administration</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#0b3328;--teal:#0f7a68;--mint:#edf8f1;--ink:#1a2620;--muted:#68766e;--border:#dce5df}
+    *{box-sizing:border-box}body{margin:0;background:#f5faf8;font-family:"DM Sans",Arial,sans-serif;color:var(--ink)}.top{height:76px;padding:0 clamp(16px,3vw,42px);background:#fff;border-bottom:1px solid #dce8e2;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(11,51,40,.04)}.brand{display:flex;align-items:center;gap:14px;min-width:0}.admin-logo{width:220px;height:52px;object-fit:contain;object-position:left center;display:block;flex:0 0 220px}.brand-title{font-family:Manrope,sans-serif;font-size:18px;font-weight:800;color:var(--green)}.brand-sub{font-size:11px;color:var(--muted)}.logout{border:0;background:transparent;color:var(--green);font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px}.logout svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+    main{max-width:1220px;margin:0 auto;padding:26px clamp(14px,3vw,32px) 40px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{min-height:92px;padding:18px;border:1px solid #dce8e2;border-radius:12px;background:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 3px 12px rgba(11,51,40,.04)}.stat-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#dff3e9;color:#0f7a68}.stat.pending .stat-icon{background:#fff1c9;color:#b77900}.stat.approved .stat-icon{background:#daf7e4;color:#15803d}.stat.rejected .stat-icon{background:#fde5e5;color:#c53030}.stat-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}.stat-label{font-size:12px;color:var(--muted);font-weight:600}.stat strong{display:block;font-family:Manrope,sans-serif;font-size:25px;line-height:1.1;color:var(--ink)}
+    .panel{margin-top:22px;padding:22px;border:1px solid #dce8e2;border-radius:14px;background:#fff;box-shadow:0 4px 18px rgba(11,51,40,.05)}.panel-title{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-family:Manrope,sans-serif;font-size:18px;font-weight:800}.panel-title svg{width:24px;height:24px;stroke:var(--teal);fill:none;stroke-width:1.8}.alert{margin-bottom:14px;padding:11px 13px;border:1px solid #fecaca;border-radius:8px;background:#fff1f1;color:#991b1b;font-size:12px}.alert:empty{display:none}.table-wrap{overflow-x:auto;border:1px solid #e1e9e5;border-radius:9px}table{width:100%;min-width:980px;border-collapse:collapse;font-size:12px}th,td{padding:10px 11px;border-bottom:1px solid #edf1ef;text-align:left;white-space:nowrap}th{background:#f0f6f3;color:#52625a;font-weight:700}tr:hover td{background:#f8fcfa}.status{display:inline-flex;padding:3px 8px;border-radius:999px;background:#fff1c9;color:#92400e;font-size:10px;font-weight:700}.status.approved{background:#dff7e6;color:#166534}.status.rejected{background:#fee2e2;color:#991b1b}.view{border:1px solid #b9d8c6;border-radius:6px;background:#f3faf6;color:var(--green);padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .details{margin-top:14px;padding:18px;border:1px solid #b9d8c6;border-left:4px solid var(--teal);border-radius:10px;background:#f8fcfa}.details:empty{display:none}.details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;font-size:12px}.details-grid b{color:var(--muted);font-weight:600}.detail-name{font-family:Manrope,sans-serif;font-size:16px;font-weight:800;margin-bottom:12px}.actions{display:flex;gap:10px;margin-top:16px}.approve,.reject{height:38px;padding:0 15px;border-radius:7px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.approve{border:0;background:#15803d;color:#fff}.reject{border:1px solid #dc2626;background:#fff;color:#dc2626}.approve svg,.reject svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+    @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.admin-logo{width:180px;height:46px;flex-basis:180px}}@media(max-width:600px){.top{height:auto;min-height:68px;padding:10px 12px}.brand{gap:9px}.admin-logo{width:135px;height:38px;flex-basis:135px}.brand-title{font-size:14px}.brand-sub{display:none}.logout span{display:none}main{padding:18px 10px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stat{min-height:78px;padding:12px}.stat-icon{width:38px;height:38px}.panel{padding:14px}.panel-title{font-size:16px}.details-grid{grid-template-columns:1fr}.actions{flex-direction:column}.approve,.reject{width:100%;justify-content:center}.table-wrap{margin-right:-14px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="brand"><img class="admin-logo" src="/static/ca-desk-logo-admin.png" alt="CA Desk"><div><div class="brand-title">CA Desk</div><div class="brand-sub">Platform Administration</div></div></div><button class="logout" id="logout" type="button"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 3v18"/></svg><span>Logout</span></button></header>
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="stat-label">Total requests</div><strong id="total">0</strong></div></div>
+      <div class="stat pending"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="stat-label">Pending</div><strong id="pending">0</strong></div></div>
+      <div class="stat approved"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m7 12 3 3 7-7"/></svg></div><div><div class="stat-label">Approved</div><strong id="approved">0</strong></div></div>
+      <div class="stat rejected"><div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 8 8 8M16 8l-8 8"/></svg></div><div><div class="stat-label">Rejected</div><strong id="rejected">0</strong></div></div>
+    </div>
+    <section class="panel">
+      <div class="panel-title"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/><path d="M9 10h1M14 10h1M9 14h1M14 14h1"/></svg>Firm Registration Requests</div>
+      <div class="alert" id="status" role="status" aria-live="polite"></div>
+      <div class="table-wrap"><table><thead><tr><th>CA name</th><th>Firm name</th><th>Email</th><th>Phone</th><th>City</th><th>Registration number</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="details" id="details" hidden></div>
+    </section>
+  </main>
+  <script>
+    const csrf=()=>{const c=document.cookie.split("; ").find(x=>x.startsWith("pa_csrf="));return c?decodeURIComponent(c.split("=")[1]):""};const status=document.getElementById("status"),rows=document.getElementById("rows"),details=document.getElementById("details");let requests=[];
+    async function load(){status.className="alert";status.textContent="Loading...";try{const r=await fetch("/api/admin/registration-requests");const d=await r.json();if(!r.ok)throw new Error(d.detail||"Unable to load.");requests=d.requests||[];total.textContent=requests.length;pending.textContent=requests.filter(x=>x.status==="pending").length;approved.textContent=requests.filter(x=>x.status==="approved").length;rejected.textContent=requests.filter(x=>x.status==="rejected").length;rows.textContent="";requests.forEach(x=>{const tr=document.createElement("tr");const values=[x.ca_name,x.firm_name,x.email,x.phone,x.city,x.registration_number,x.submitted_at?new Date(x.submitted_at).toLocaleString(): ""];values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value||"");tr.appendChild(td)});const statusTd=document.createElement("td");const statusSpan=document.createElement("span");const statusClass=["pending","approved","rejected"].includes(x.status)?x.status:"";statusSpan.className="status "+statusClass;statusSpan.textContent=x.status||"";statusTd.appendChild(statusSpan);tr.appendChild(statusTd);const actionTd=document.createElement("td");const view=document.createElement("button");view.className="view";view.textContent="View Details";view.onclick=()=>{details.hidden=false;details.textContent="";const name=document.createElement("div");name.className="detail-name";name.textContent=x.ca_name||"";const grid=document.createElement("div");grid.className="details-grid";const detail=(label,value)=>{const div=document.createElement("div");const b=document.createElement("b");b.textContent=label;div.append(b,document.createElement("br"),document.createTextNode(String(value||"")));grid.appendChild(div)};detail("Firm",x.firm_name);detail("Email",x.email);detail("Phone",x.phone);detail("City / State",`${x.city||""}, ${x.state||""}`);detail("Registration number",x.registration_number);detail("Website",x.website||"—");detail("Status",x.status);details.append(name,grid);if(x.status==="pending"){const actions=document.createElement("div");actions.className="actions";const approve=document.createElement("button");approve.className="approve";approve.innerHTML='<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Approve';approve.onclick=()=>approveRequest(x.id);const reject=document.createElement("button");reject.className="reject";reject.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>Reject';reject.onclick=()=>rejectRequest(x.id);actions.append(approve,reject);details.append(actions)}};actionTd.appendChild(view);tr.appendChild(actionTd);rows.appendChild(tr)});status.textContent="";}catch(e){status.className="alert";status.textContent=e.message}}
+    async function approveRequest(id){if(!confirm("Approve and provision this firm?"))return;status.className="alert";status.textContent="Provisioning...";try{const r=await fetch(`/api/admin/registration-requests/${id}/approve`,{method:"POST",headers:{"X-CSRF-Token":csrf()}});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Approval failed.");status.textContent="Request approved and provisioned.";load();}catch(e){status.className="alert";status.textContent=e.message}}
+    async function rejectRequest(id){const reason=prompt("Optional rejection reason:")||"";status.className="alert";status.textContent="Rejecting...";try{const r=await fetch(`/api/admin/registration-requests/${id}/reject`,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":csrf()},body:JSON.stringify({reason})});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Rejection failed.");status.textContent="Request rejected.";load();}catch(e){status.className="alert";status.textContent=e.message}}
+    document.getElementById("logout").onclick=async()=>{await fetch("/api/platform-admin/logout",{method:"POST",headers:{"X-CSRF-Token":csrf()}});location.reload()};
+    load();
+  </script>
+</body>
+</html>"""
+
+
 @app.get("/", response_class=HTMLResponse)
-def web_chat():
-    """Serve the responsive CA Desk interface."""
-    return r"""<!DOCTYPE html>
+async def web_chat(request: Request):
+    """Serve login or the authenticated responsive CA Desk interface."""
+    temp_response = Response()
+    try:
+        staff = await get_current_staff(request, temp_response)
+    except auth.AuthError:
+        return HTMLResponse(STAFF_LOGIN_DESIGN)
+
+    html = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -137,7 +676,7 @@ def web_chat():
       --green-100: #e7f2ec;
       --green-50: #f3f8f5;
 
-      --canvas: #f4f6f5;
+      --canvas: #f7f9f8;
       --surface: #ffffff;
       --surface-subtle: #f8faf9;
       --table-head: #f0f4f2;
@@ -241,7 +780,7 @@ def web_chat():
       height: 100dvh;
       min-height: 0;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 230px minmax(0, 1fr);
       overflow: hidden;
     }
 
@@ -253,7 +792,7 @@ def web_chat():
       color: #f3f7f4;
       display: flex;
       flex-direction: column;
-      padding: 18px 14px 14px;
+      padding: 18px 0 14px;
       overflow-y: auto;
       border-right: 1px solid rgba(255, 255, 255, 0.08);
       scrollbar-width: thin;
@@ -263,25 +802,37 @@ def web_chat():
     .brand {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       justify-content: space-between;
       gap: 10px;
-      padding: 2px 6px 18px;
+      padding: 2px 14px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .brand-main {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 0;
       min-width: 0;
+      width: 100%;
+    }
+
+    .brand-logo-container {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(5, 22, 17, 0.12);
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      flex: 0 0 38px;
-      border-radius: var(--radius-lg);
-      background: #f0f7f3;
+      width: 100%;
+      max-width: 176px;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
       color: var(--green-900);
       display: grid;
       place-items: center;
@@ -289,6 +840,7 @@ def web_chat():
       font-size: 16px;
       font-weight: 800;
       letter-spacing: -0.04em;
+      object-fit: contain;
     }
 
     .brand-title {
@@ -297,6 +849,7 @@ def web_chat():
       font-weight: 800;
       line-height: 1.2;
       color: #ffffff;
+      display: none;
     }
 
     .brand-sub {
@@ -304,6 +857,7 @@ def web_chat():
       color: #abc1b6;
       margin-top: 2px;
       white-space: nowrap;
+      display: none;
     }
 
     .drawer-close {
@@ -329,7 +883,7 @@ def web_chat():
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #8ca89a;
-      margin: 22px 10px 8px;
+      margin: 30px 14px 8px;
     }
 
     .nav {
@@ -347,8 +901,8 @@ def web_chat():
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 10px 12px;
-      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      border-radius: 0;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -402,15 +956,16 @@ def web_chat():
     }
 
     .firm-card {
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 0;
       background: rgba(255, 255, 255, 0.05);
-      border-radius: var(--radius-lg);
-      padding: 10px 11px;
+      border-radius: 0;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       gap: 10px;
       color: #ffffff;
-      width: 100%;
+      width: calc(100% - 28px);
+      margin: 0 14px;
     }
 
     .firm-symbol {
@@ -459,7 +1014,9 @@ def web_chat():
       align-items: center;
       gap: 10px;
       margin-top: 12px;
-      padding: 12px 4px 2px;
+      margin-left: 14px;
+      margin-right: 14px;
+      padding: 12px 0 2px;
       border-top: 1px solid rgba(255, 255, 255, 0.1);
     }
 
@@ -494,6 +1051,17 @@ def web_chat():
       margin-top: 1px;
     }
 
+    .profile-logout {
+      margin-top: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #bfe0d1;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .mobile-overlay {
       display: none;
     }
@@ -513,14 +1081,14 @@ def web_chat():
     }
 
     .topbar {
-      min-height: 64px;
+      min-height: 78px;
       flex: 0 0 auto;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px clamp(14px, 2.4vw, 32px);
+      padding: 10px clamp(14px, 2.4vw, 24px);
       gap: 12px;
     }
 
@@ -555,7 +1123,7 @@ def web_chat():
 
     .page-title {
       font-family: "Manrope", sans-serif;
-      font-size: 17px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--ink);
@@ -566,9 +1134,9 @@ def web_chat():
     }
 
     .page-subtitle {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
-      margin-top: 1px;
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -579,6 +1147,39 @@ def web_chat():
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
+    }
+
+    .header-icon {
+      width: 150px;
+      height: 44px;
+      flex: 0 0 150px;
+      display: grid;
+      place-items: center;
+      color: var(--green-700);
+    }
+
+    .header-icon svg {
+      width: 26px;
+      height: 26px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .header-icon img {
+      width: 150px;
+      height: 44px;
+      object-fit: contain;
+      object-position: left center;
+    }
+
+    .admin-logo {
+      width: 220px;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .connection {
@@ -635,6 +1236,235 @@ def web_chat():
       overflow: hidden;
     }
 
+    .client-documents-toolbar {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      margin: 14px auto 0;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #edf8f1;
+      border: 1px solid #b9d8c6;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(11, 51, 40, 0.04);
+    }
+
+    .client-documents-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 175px;
+      color: var(--green-900);
+      font-family: "Manrope", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .client-documents-heading svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .client-documents-divider {
+      width: 1px;
+      height: 34px;
+      background: #c6ddcf;
+      flex: 0 0 1px;
+    }
+
+    .client-id-field {
+      flex: 1 1 280px;
+      min-width: 180px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #c9ded1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .client-id-field:focus {
+      border-color: var(--green-600);
+      box-shadow: 0 0 0 3px rgba(20, 108, 80, 0.10);
+    }
+
+    .client-documents-action {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      flex: 0 0 auto;
+    }
+
+    .download-zip-main,
+    .download-zip-arrow {
+      min-height: 38px;
+      border: 0;
+      background: var(--green-900);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .download-zip-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-radius: 7px 0 0 7px;
+    }
+
+    .download-zip-arrow {
+      width: 34px;
+      padding: 0;
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 0 7px 7px 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .download-zip-main svg,
+    .download-zip-arrow svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .download-zip-main:disabled,
+    .download-zip-arrow:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .client-documents-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      z-index: 20;
+      width: 230px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(9, 43, 34, 0.16);
+    }
+
+    .client-documents-menu[hidden] {
+      display: none;
+    }
+
+    .client-documents-menu button {
+      width: 100%;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .client-documents-menu button:hover {
+      background: var(--green-50);
+      color: var(--green-900);
+    }
+
+    .client-documents-status {
+      flex: 0 0 100%;
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      padding-left: 187px;
+    }
+
+    .client-documents-panel {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      margin: 10px auto 0;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .client-documents-panel[hidden] {
+      display: none;
+    }
+
+    .client-documents-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .client-documents-panel-title {
+      font-family: "Manrope", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .client-documents-panel-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .client-documents-table-wrap {
+      overflow-x: auto;
+    }
+
+    .client-documents-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .client-documents-table th,
+    .client-documents-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .client-documents-table th {
+      background: var(--table-head);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .client-document-download {
+      border: 1px solid #b9d8c6;
+      border-radius: 5px;
+      background: var(--green-50);
+      color: var(--green-900);
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .conversation {
       flex: 1;
       min-height: 0;
@@ -645,7 +1475,7 @@ def web_chat():
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior: contain;
-      padding: 18px 4px 20px;
+      padding: 22px 4px 20px;
       scroll-behavior: smooth;
       scrollbar-width: thin;
       scrollbar-color: #c5cec8 transparent;
@@ -678,7 +1508,7 @@ def web_chat():
       height: 34px;
       flex: 0 0 34px;
       border-radius: var(--radius-lg);
-      background: var(--green-900);
+      background: transparent;
       color: #ffffff;
       display: grid;
       place-items: center;
@@ -687,12 +1517,15 @@ def web_chat():
       font-weight: 800;
       letter-spacing: 0.02em;
       margin-top: 2px;
+      object-fit: contain;
+      padding: 0;
+      object-fit: contain;
     }
 
     .assistant-wrap {
       flex: 1;
       min-width: 0;
-      max-width: min(100%, 1040px);
+      max-width: min(100%, 920px);
     }
 
     .user-wrap {
@@ -713,17 +1546,21 @@ def web_chat():
     }
 
     .user-avatar {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      border-radius: var(--radius-md);
-      background: #e3e9e5;
-      color: var(--ink-secondary);
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 50%;
+      background-color: #064E3B;
+      background-image: url("/static/user-avatar-base.png");
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
       display: grid;
       place-items: center;
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
       font-family: "Manrope", sans-serif;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .message-meta {
@@ -757,6 +1594,10 @@ def web_chat():
       border-radius: var(--radius-xl);
       padding: 14px 16px;
       box-shadow: var(--shadow-xs);
+    }
+
+    .welcome-bubble {
+      max-width: 810px;
     }
 
     .user-bubble {
@@ -1300,7 +2141,7 @@ def web_chat():
       border: 1px solid #ece3c9;
       border-radius: var(--radius-md);
       background: var(--surface);
-      padding: 10px 12px;
+      padding: 11px 14px;
     }
 
     .approval-card.resolved .approval-details {
@@ -1399,8 +2240,8 @@ def web_chat():
       color: var(--muted);
       display: grid;
       place-items: center;
-      cursor: not-allowed;
-      opacity: 0.7;
+      cursor: pointer;
+      opacity: 1;
     }
 
     .attach-button svg {
@@ -1411,6 +2252,145 @@ def web_chat():
       stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    .upload-dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--ink);
+      box-shadow: 0 24px 64px rgba(9, 43, 34, .22);
+    }
+
+    .upload-dialog::backdrop {
+      background: rgba(9, 43, 34, .45);
+    }
+
+    .upload-form {
+      display: grid;
+      gap: 14px;
+      padding: 22px;
+    }
+
+    .upload-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: Manrope, sans-serif;
+      font-size: 18px;
+    }
+
+    .upload-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .upload-form label {
+      display: grid;
+      gap: 6px;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .upload-form input,
+    .upload-form select {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .upload-help,
+    .upload-status {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .upload-submit {
+      min-height: 40px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--green-700);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .upload-submit:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .download-all-button {
+      min-height: 38px;
+      border: 1px solid var(--green-700);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--green-700);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .download-all-button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .selected-files {
+      display: grid;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .selected-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      font-size: 12px;
+    }
+
+    .selected-file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-file {
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+      color: var(--red-text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .upload-result {
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .upload-result.success {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .upload-result.failure {
+      background: var(--red-bg);
+      color: var(--red-text);
     }
 
     .composer-form {
@@ -1549,6 +2529,18 @@ def web_chat():
       .user-wrap {
         max-width: 86%;
       }
+
+      .client-documents-toolbar {
+        gap: 9px;
+      }
+
+      .client-documents-heading {
+        min-width: 155px;
+      }
+
+      .client-documents-status {
+        padding-left: 167px;
+      }
     }
 
     @media (max-width: 768px) {
@@ -1588,16 +2580,16 @@ def web_chat():
       }
 
       .topbar {
-        min-height: 58px;
+        min-height: 64px;
         padding: 8px 12px;
       }
 
       .page-title {
-        font-size: 15px;
+        font-size: 17px;
       }
 
       .page-subtitle {
-        font-size: 11px;
+        font-size: 12px;
         max-width: 48vw;
       }
 
@@ -1608,6 +2600,30 @@ def web_chat():
 
       .content {
         padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .client-documents-toolbar {
+        align-items: stretch;
+        margin-top: 10px;
+        padding: 10px;
+      }
+
+      .client-documents-heading {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+
+      .client-documents-divider {
+        display: none;
+      }
+
+      .client-id-field {
+        flex: 1 1 calc(100% - 190px);
+        min-width: 160px;
+      }
+
+      .client-documents-status {
+        padding-left: 0;
       }
 
       .conversation {
@@ -1703,9 +2719,50 @@ def web_chat():
         max-width: 96%;
       }
 
+      .header-icon {
+        display: grid;
+        width: 112px;
+        height: 34px;
+        flex-basis: 112px;
+      }
+
+      .header-icon img {
+        width: 112px;
+        height: 34px;
+      }
+
       .attach-button {
         width: 30px;
         flex-basis: 30px;
+      }
+
+      .client-documents-toolbar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+
+      .client-documents-heading,
+      .client-id-field,
+      .client-documents-action,
+      .client-documents-status {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .client-documents-action {
+        display: grid;
+        grid-template-columns: 1fr 34px;
+      }
+
+      .client-documents-menu {
+        right: 0;
+        left: 0;
+        width: auto;
+      }
+
+      .client-documents-panel {
+        padding: 10px;
       }
 
       .composer-area {
@@ -1745,7 +2802,9 @@ def web_chat():
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="brand">
         <div class="brand-main">
-          <div class="brand-logo" aria-hidden="true">CA</div>
+          <div class="brand-logo-container">
+            <img class="brand-logo" src="/static/ca-desk-logo-sidebar.png" alt="CA Desk">
+          </div>
           <div>
             <div class="brand-title">CA Desk</div>
             <div class="brand-sub">CA Firm Assistant</div>
@@ -1803,16 +2862,17 @@ def web_chat():
           <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4"/></svg>
         </span>
         <div class="firm-meta">
-          <div class="firm-name">F001 Â· ABC &amp; Co. LLP</div>
+          <div class="firm-name">{{FIRM_ID}} &middot; CA Firm Workspace</div>
           <div class="firm-caption">CA Firm Workspace</div>
         </div>
       </div>
 
       <div class="profile">
-        <div class="profile-avatar" aria-hidden="true">ST</div>
+        <div class="profile-avatar" id="profileAvatar" aria-hidden="true"></div>
         <div class="profile-meta">
-          <div class="profile-name">Saiteja T.</div>
-          <div class="profile-role">CA Team</div>
+          <div class="profile-name" id="profileName">{{STAFF_NAME}}</div>
+          <div class="profile-role">{{STAFF_ROLE}}</div>
+          <button class="profile-logout" id="logoutButton" type="button">Logout</button>
         </div>
       </div>
     </aside>
@@ -1841,16 +2901,47 @@ def web_chat():
       </header>
 
       <section class="content">
+        <div class="client-documents-toolbar" aria-label="Client documents toolbar">
+          <div class="client-documents-heading">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>
+            <span>Client Documents</span>
+          </div>
+          <div class="client-documents-divider" aria-hidden="true"></div>
+          <input class="client-id-field" id="clientDocumentsClientId" type="text" maxlength="100" placeholder="Enter Client ID (e.g., C0001)" aria-label="Client ID">
+          <div class="client-documents-action">
+            <button class="download-zip-main" id="downloadZipMain" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span>Download ZIP</span>
+            </button>
+            <button class="download-zip-arrow" id="downloadZipArrow" type="button" aria-label="Open document actions" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </button>
+            <div class="client-documents-menu" id="clientDocumentsMenu" hidden>
+              <button type="button" data-document-action="download-all">Download All Documents</button>
+              <button type="button" data-document-action="view">View Client Documents</button>
+            </div>
+          </div>
+          <div class="client-documents-status" id="clientDocumentsStatus" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="client-documents-panel" id="clientDocumentsPanel" hidden>
+          <div class="client-documents-panel-header">
+            <div class="client-documents-panel-title" id="clientDocumentsPanelTitle">Client Documents</div>
+            <button class="client-documents-panel-close" id="clientDocumentsPanelClose" type="button" aria-label="Close client documents">&times;</button>
+          </div>
+          <div class="client-documents-table-wrap" id="clientDocumentsResults"></div>
+        </div>
+
         <div class="conversation" id="messages" aria-live="polite" aria-relevant="additions">
           <div class="message-row">
-            <div class="assistant-avatar" aria-hidden="true">CA</div>
+            <img class="assistant-avatar" src="/static/ai-assistant-icon.png" alt="CA Desk AI Assistant">
             <div class="assistant-wrap">
               <div class="message-meta">
                 <strong>CA Desk Assistant</strong>
                 <span>Session ready</span>
                 <span class="status-chip success">Ready</span>
               </div>
-              <div class="bubble">
+              <div class="bubble welcome-bubble">
                 <div class="plain-response">
                   <p>Welcome to <strong>CA Desk</strong>. I can help you review client details, ITR/GST filing requirements, submitted and missing documents, payment records, and client follow-ups.</p>
                   <p>What would you like to check?</p>
@@ -1869,7 +2960,7 @@ def web_chat():
         <div class="composer-shell">
           <div class="notice" id="notice" role="status" aria-live="polite"></div>
           <div class="composer-area">
-            <button class="attach-button" type="button" aria-label="Attachments disabled" title="File attachments are not enabled in this interface" disabled>
+            <button class="attach-button" id="uploadButton" type="button" aria-label="Upload a document" title="Upload a document">
               <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
             <form class="composer-form" id="chatForm">
@@ -1893,6 +2984,33 @@ def web_chat():
     </main>
   </div>
 
+  <dialog class="upload-dialog" id="uploadDialog">
+    <form class="upload-form" id="uploadForm" method="dialog">
+      <div class="upload-heading">
+        <strong>Upload client document</strong>
+        <button class="upload-close" id="uploadClose" type="button" aria-label="Close upload form">&times;</button>
+      </div>
+      <label>Client ID
+        <input name="client_id" id="uploadClientId" type="text" maxlength="100" required>
+      </label>
+      <button class="download-all-button" id="downloadAllButton" type="button">Download All Documents</button>
+      <label>Category
+        <select name="category" id="uploadCategory" required>
+          <option value="ITR">ITR</option>
+          <option value="GST">GST</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label>Document
+        <input name="file" id="uploadFile" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple>
+      </label>
+      <div class="upload-help">PDF, JPG, JPEG or PNG. Maximum size 10 MB.</div>
+      <div class="selected-files" id="selectedFiles" aria-label="Selected files"></div>
+      <div class="upload-status" id="uploadStatus" role="status" aria-live="polite"></div>
+      <button class="upload-submit" id="uploadSubmit" type="submit">Upload document</button>
+    </form>
+  </dialog>
+
   <script>
     /* =========================================================================
        1. DOM REFERENCES & STATE
@@ -1900,6 +3018,24 @@ def web_chat():
     const messages = document.getElementById("messages");
     const input = document.getElementById("messageInput");
     const sendButton = document.getElementById("sendButton");
+    const uploadButton = document.getElementById("uploadButton");
+    const uploadDialog = document.getElementById("uploadDialog");
+    const uploadClose = document.getElementById("uploadClose");
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const uploadSubmit = document.getElementById("uploadSubmit");
+    const uploadFile = document.getElementById("uploadFile");
+    const selectedFiles = document.getElementById("selectedFiles");
+    const downloadAllButton = document.getElementById("downloadAllButton");
+    const clientDocumentsClientId = document.getElementById("clientDocumentsClientId");
+    const downloadZipMain = document.getElementById("downloadZipMain");
+    const downloadZipArrow = document.getElementById("downloadZipArrow");
+    const clientDocumentsMenu = document.getElementById("clientDocumentsMenu");
+    const clientDocumentsStatus = document.getElementById("clientDocumentsStatus");
+    const clientDocumentsPanel = document.getElementById("clientDocumentsPanel");
+    const clientDocumentsPanelTitle = document.getElementById("clientDocumentsPanelTitle");
+    const clientDocumentsPanelClose = document.getElementById("clientDocumentsPanelClose");
+    const clientDocumentsResults = document.getElementById("clientDocumentsResults");
     const notice = document.getElementById("notice");
     const chatForm = document.getElementById("chatForm");
     const sidebar = document.getElementById("sidebar");
@@ -1911,6 +3047,9 @@ def web_chat():
 
     const threadId = getOrCreateThreadId();
     let waitingForApproval = false;
+    let uploadInProgress = false;
+    let pendingUploadFiles = [];
+    let clientDocumentsInProgress = false;
     let isSubmitting = false;
     let typingElement = null;
 
@@ -2943,6 +4082,18 @@ function renderCellContent(header, rawValue, alignment) {
       return { cls: "success", label: "Success" };
     }
 
+    function initialsForName(name) {
+      const words = String(name || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      if (!words.length) return "CA";
+      if (words.length === 1) {
+        return words[0].slice(0, 2).toUpperCase();
+      }
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
     function addMessage(text, type, options = {}) {
       const row = document.createElement("div");
       row.className = "message-row" + (type === "user" ? " user" : "");
@@ -2961,7 +4112,9 @@ function renderCellContent(header, rawValue, alignment) {
         const avatar = document.createElement("div");
         avatar.className = "user-avatar";
         avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = "ST";
+        avatar.textContent = initialsForName(
+          document.getElementById("profileName").textContent
+        );
 
         const meta = document.createElement("div");
         meta.className = "message-meta user-meta";
@@ -2971,10 +4124,11 @@ function renderCellContent(header, rawValue, alignment) {
         wrap.append(line, meta);
         row.append(wrap);
       } else {
-        const avatar = document.createElement("div");
+        const avatar = document.createElement("img");
         avatar.className = "assistant-avatar";
         avatar.setAttribute("aria-hidden", "true");
-        avatar.textContent = "CA";
+        avatar.src = "/static/ai-assistant-icon.png";
+        avatar.alt = "CA Desk AI Assistant";
 
         const wrap = document.createElement("div");
         wrap.className = "assistant-wrap";
@@ -3017,7 +4171,7 @@ function renderCellContent(header, rawValue, alignment) {
       typingElement = document.createElement("div");
       typingElement.className = "message-row";
       typingElement.innerHTML = `
-        <div class="assistant-avatar" aria-hidden="true">CA</div>
+        <img class="assistant-avatar" src="/static/ai-assistant-icon.png" alt="CA Desk AI Assistant">
         <div class="assistant-wrap">
           <div class="message-meta">
             <strong>CA Desk Assistant</strong>
@@ -3099,6 +4253,13 @@ function renderCellContent(header, rawValue, alignment) {
       return data;
     }
 
+    function getCsrfToken() {
+      const match = document.cookie
+        .split("; ")
+        .find((item) => item.startsWith("ca_csrf="));
+      return match ? decodeURIComponent(match.split("=")[1]) : "";
+    }
+
     async function sendMessage(messageOverride = null) {
       const message = (messageOverride ?? input.value).trim();
 
@@ -3117,7 +4278,10 @@ function renderCellContent(header, rawValue, alignment) {
       try {
         const response = await fetch("/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": getCsrfToken()
+          },
           body: JSON.stringify({
             thread_id: threadId,
             message
@@ -3290,7 +4454,10 @@ function renderCellContent(header, rawValue, alignment) {
       try {
         const response = await fetch("/approve", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": getCsrfToken()
+          },
           body: JSON.stringify({
             thread_id: threadId,
             approve
@@ -3355,9 +4522,314 @@ function renderCellContent(header, rawValue, alignment) {
       mobileMenu.setAttribute("aria-expanded", "false");
     }
 
+    function validateClientDocumentId() {
+      const clientId = clientDocumentsClientId.value.trim().toUpperCase();
+      if (!/^C\d{4}$/.test(clientId)) {
+        clientDocumentsStatus.textContent =
+          "Enter a valid Client ID such as C0001.";
+        clientDocumentsClientId.focus();
+        return null;
+      }
+      clientDocumentsClientId.value = clientId;
+      return clientId;
+    }
+
+    function setClientDocumentsBusy(busy, label) {
+      clientDocumentsInProgress = busy;
+      downloadZipMain.disabled = busy;
+      downloadZipArrow.disabled = busy;
+      downloadZipMain.querySelector("span").textContent =
+        busy ? label : "Download ZIP";
+      if (busy) clientDocumentsStatus.textContent = label + "...";
+    }
+
+    function closeClientDocumentsMenu() {
+      clientDocumentsMenu.hidden = true;
+      downloadZipArrow.setAttribute("aria-expanded", "false");
+    }
+
+    async function downloadAllClientDocuments() {
+      if (clientDocumentsInProgress) return;
+      const clientId = validateClientDocumentId();
+      if (!clientId) return;
+      setClientDocumentsBusy(true, "Preparing ZIP");
+      closeClientDocumentsMenu();
+      try {
+        const response = await fetch(
+          "/api/documents/client/" +
+          encodeURIComponent(clientId) +
+          "/download-all"
+        );
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(extractErrorDetail(data, response.status));
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = clientId + "_Documents.zip";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        clientDocumentsStatus.textContent =
+          "ZIP download prepared for " + clientId + ".";
+      } catch (error) {
+        clientDocumentsStatus.textContent = error.message;
+      } finally {
+        setClientDocumentsBusy(false, "");
+      }
+    }
+
+    async function viewClientDocuments() {
+      if (clientDocumentsInProgress) return;
+      const clientId = validateClientDocumentId();
+      if (!clientId) return;
+      setClientDocumentsBusy(true, "Loading documents");
+      closeClientDocumentsMenu();
+      clientDocumentsPanel.hidden = false;
+      clientDocumentsPanelTitle.textContent =
+        "Uploaded documents — " + clientId;
+      clientDocumentsResults.textContent = "Loading...";
+      try {
+        const response = await fetch(
+          "/api/documents?client_id=" +
+          encodeURIComponent(clientId)
+        );
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(extractErrorDetail(data, response.status));
+        }
+        const rows = data.documents || [];
+        if (!rows.length) {
+          clientDocumentsResults.textContent =
+            "No uploaded documents found for " + clientId + ".";
+          clientDocumentsStatus.textContent =
+            "No uploaded documents found.";
+          return;
+        }
+        const table = document.createElement("table");
+        table.className = "client-documents-table";
+        table.innerHTML =
+          "<thead><tr><th>Filename</th><th>Category</th><th>Uploaded</th><th>Type</th><th>Size</th><th>Status</th><th>Action</th></tr></thead>";
+        const tbody = document.createElement("tbody");
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+          const filename = row.original_filename || "document";
+          const uploaded = row.uploaded_at
+            ? new Date(row.uploaded_at).toLocaleString()
+            : "—";
+          const size = typeof row.size_bytes === "number"
+            ? formatFileSize(row.size_bytes)
+            : "—";
+          tr.innerHTML =
+            "<td>" + escapeHtml(filename) + "</td>" +
+            "<td>" + escapeHtml(row.category || "Other") + "</td>" +
+            "<td>" + escapeHtml(uploaded) + "</td>" +
+            "<td>" + escapeHtml(row.content_type || "—") + "</td>" +
+            "<td>" + escapeHtml(size) + "</td>" +
+            "<td>Pending review</td>" +
+            "<td></td>";
+          const download = document.createElement("button");
+          download.className = "client-document-download";
+          download.type = "button";
+          download.textContent = "Download";
+          download.addEventListener("click", async () => {
+            download.disabled = true;
+            try {
+              const downloadResponse = await fetch(
+                "/api/documents/" +
+                encodeURIComponent(row.id) +
+                "/download"
+              );
+              const downloadData = await downloadResponse.json();
+              if (!downloadResponse.ok) {
+                throw new Error(
+                  extractErrorDetail(downloadData, downloadResponse.status)
+                );
+              }
+              window.open(downloadData.download_url, "_blank", "noopener");
+            } catch (error) {
+              clientDocumentsStatus.textContent = error.message;
+            } finally {
+              download.disabled = false;
+            }
+          });
+          tr.lastElementChild.appendChild(download);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        clientDocumentsResults.textContent = "";
+        clientDocumentsResults.appendChild(table);
+        clientDocumentsStatus.textContent =
+          rows.length + " uploaded document(s) found.";
+      } catch (error) {
+        clientDocumentsResults.textContent = error.message;
+        clientDocumentsStatus.textContent = error.message;
+      } finally {
+        setClientDocumentsBusy(false, "");
+      }
+    }
+
+    downloadZipMain.addEventListener("click", downloadAllClientDocuments);
+    downloadZipArrow.addEventListener("click", () => {
+      if (clientDocumentsInProgress) return;
+      const open = !clientDocumentsMenu.hidden;
+      clientDocumentsMenu.hidden = open;
+      downloadZipArrow.setAttribute("aria-expanded", String(!open));
+    });
+    clientDocumentsMenu.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-document-action]");
+      if (!button) return;
+      if (button.dataset.documentAction === "view") {
+        viewClientDocuments();
+      } else {
+        downloadAllClientDocuments();
+      }
+    });
+    clientDocumentsPanelClose.addEventListener("click", () => {
+      clientDocumentsPanel.hidden = true;
+    });
+    document.addEventListener("click", (event) => {
+      if (
+        !clientDocumentsMenu.hidden &&
+        !event.target.closest(".client-documents-action")
+      ) {
+        closeClientDocumentsMenu();
+      }
+    });
+
     chatForm.addEventListener("submit", (event) => {
       event.preventDefault();
       sendMessage();
+    });
+
+    uploadButton.addEventListener("click", () => {
+      uploadStatus.textContent = "";
+      uploadDialog.showModal();
+      document.getElementById("uploadClientId").focus();
+    });
+
+    uploadClose.addEventListener("click", () => uploadDialog.close());
+
+    uploadDialog.addEventListener("click", (event) => {
+      if (event.target === uploadDialog) uploadDialog.close();
+    });
+
+    downloadAllButton.addEventListener("click", async () => {
+      const clientId = document.getElementById("uploadClientId").value.trim();
+      if (!clientId) {
+        uploadStatus.textContent = "Enter a client ID first.";
+        return;
+      }
+      downloadAllButton.disabled = true;
+      downloadAllButton.textContent = "Preparing ZIP...";
+      uploadStatus.textContent = "";
+      try {
+        const response = await fetch(
+          "/api/documents/client/" + encodeURIComponent(clientId) + "/download-all"
+        );
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.detail || "Archive generation failed.");
+        }
+        const blob = await response.blob();
+        const downloadUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = downloadUrl;
+        anchor.download = clientId + "_Documents.zip";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(downloadUrl);
+        uploadStatus.textContent = "Download prepared.";
+      } catch (error) {
+        uploadStatus.textContent = error.message;
+      } finally {
+        downloadAllButton.disabled = false;
+        downloadAllButton.textContent = "Download All Documents";
+      }
+    });
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function renderSelectedFiles() {
+      selectedFiles.textContent = "";
+      pendingUploadFiles.forEach((file, index) => {
+        const row = document.createElement("div");
+        row.className = "selected-file";
+        const name = document.createElement("span");
+        name.className = "selected-file-name";
+        name.textContent = file.name + " · " + formatFileSize(file.size);
+        const remove = document.createElement("button");
+        remove.className = "remove-file";
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          pendingUploadFiles.splice(index, 1);
+          renderSelectedFiles();
+        });
+        row.append(name, remove);
+        selectedFiles.appendChild(row);
+      });
+    }
+
+    uploadFile.addEventListener("change", () => {
+      pendingUploadFiles = Array.from(uploadFile.files);
+      uploadFile.value = "";
+      renderSelectedFiles();
+    });
+
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (uploadInProgress) return;
+      if (!pendingUploadFiles.length) {
+        uploadStatus.textContent = "Select at least one file.";
+        return;
+      }
+      uploadInProgress = true;
+      uploadSubmit.disabled = true;
+      uploadStatus.textContent = "Uploading...";
+      const formData = new FormData();
+      formData.append("client_id", document.getElementById("uploadClientId").value);
+      formData.append("category", document.getElementById("uploadCategory").value);
+      pendingUploadFiles.forEach((file) => formData.append("files", file, file.name));
+
+      try {
+        const response = await fetch("/api/documents/upload/batch", {
+          method: "POST",
+          headers: { "X-CSRF-Token": getCsrfToken() },
+          body: formData
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Upload failed.");
+        }
+        uploadStatus.textContent = "";
+        const successfulIndexes = new Set();
+        data.results.forEach((result) => {
+          const row = document.createElement("div");
+          row.className = "upload-result " + (result.success ? "success" : "failure");
+          row.textContent = result.filename + ": " +
+            (result.success ? "Uploaded" : result.error);
+          uploadStatus.appendChild(row);
+          if (result.success) successfulIndexes.add(result.index);
+        });
+        pendingUploadFiles = pendingUploadFiles.filter(
+          (_, index) => !successfulIndexes.has(index)
+        );
+        renderSelectedFiles();
+      } catch (error) {
+        uploadStatus.textContent = error.message;
+      } finally {
+        uploadInProgress = false;
+        uploadSubmit.disabled = false;
+      }
     });
 
     input.addEventListener("input", autoResizeInput);
@@ -3405,16 +4877,262 @@ function renderCellContent(header, rawValue, alignment) {
       });
     });
 
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const csrf = document.cookie.split("; ").find((item) => item.startsWith("ca_csrf="));
+      const token = csrf ? decodeURIComponent(csrf.split("=")[1]) : "";
+      try {
+        const response = await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "X-CSRF-Token": token }
+        });
+        if (!response.ok) throw new Error("Logout failed.");
+        window.location.reload();
+      } catch (error) {
+        notice.textContent = error.message;
+      }
+    });
+
+    const profileName = document.getElementById("profileName");
+    const profileAvatar = document.getElementById("profileAvatar");
+    profileAvatar.textContent = initialsForName(profileName.textContent);
+
     checkHealth();
   </script>
 </body>
 </html>
 """
 
+    html = html.replace("{{STAFF_NAME}}", html_escape(staff.name))
+    html = html.replace("{{STAFF_ROLE}}", html_escape(staff.role))
+    html = html.replace("{{FIRM_ID}}", html_escape(staff.firm_id))
+    response = HTMLResponse(html)
+    for cookie in temp_response.headers.getlist("set-cookie"):
+        response.headers.append("set-cookie", cookie)
+    return response
+
+
+@app.get("/register", response_class=HTMLResponse)
+def registration_page():
+    return HTMLResponse(STAFF_REGISTER_DESIGN)
+
+
+@app.get("/admin", response_class=HTMLResponse)
+async def platform_admin_page(request: Request):
+    temp_response = Response()
+    try:
+        admin = await get_current_platform_admin(request, temp_response)
+    except auth.AuthError:
+        return HTMLResponse(ADMIN_LOGIN_DESIGN)
+    html = ADMIN_DASHBOARD_DESIGN.replace("{{ADMIN_NAME}}", html_escape(admin.name))
+    response = HTMLResponse(html)
+    for cookie in temp_response.headers.getlist("set-cookie"):
+        response.headers.append("set-cookie", cookie)
+    return response
+
 
 # =============================================================================
 # HEALTH CHECK ENDPOINT
 # =============================================================================
+
+@app.post("/api/auth/login")
+def auth_login(body: LoginIn, request: Request, response: Response):
+    """Authenticate a CA staff member and create secure browser cookies."""
+
+    client_ip = request.client.host if request.client else "unknown"
+    try:
+        auth.check_login_rate_limit(client_ip)
+        session = auth.login(body.email.strip().lower(), body.password)
+        staff = auth.get_staff(session.user_id)
+    except auth.AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+    if staff.status != "active":
+        try:
+            auth.logout(session.access_token)
+        except auth.AuthError:
+            pass
+        raise HTTPException(
+            status_code=403,
+            detail="This CA staff account is inactive.",
+        )
+
+    _set_session_cookies(response, request, session, body.remember)
+    csrf = auth.csrf_token()
+    response.set_cookie(
+        "ca_csrf",
+        csrf,
+        httponly=False,
+        secure=_secure_cookie(request),
+        samesite="lax",
+        path="/",
+    )
+    return {
+        "name": staff.name,
+        "email": staff.email,
+        "firm_id": staff.firm_id,
+        "role": staff.role,
+    }
+
+
+@app.post("/api/registration-requests")
+def submit_registration_request(
+    body: RegistrationIn,
+    request: Request,
+):
+    client_ip = request.client.host if request.client else "unknown"
+    try:
+        registration.check_registration_rate_limit(client_ip)
+        registration.submit_registration(body.model_dump())
+    except registration.RegistrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return {
+        "message": (
+            "Your registration request has been submitted successfully. "
+            "Our team will review your application and contact you."
+        )
+    }
+
+
+@app.post("/api/platform-admin/login")
+def platform_admin_login(body: LoginIn, request: Request, response: Response):
+    client_ip = request.client.host if request.client else "unknown"
+    try:
+        auth.check_login_rate_limit(client_ip)
+        session = auth.login(body.email.strip().lower(), body.password)
+        admin = auth.get_platform_admin(session.user_id)
+    except auth.AuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    response.set_cookie(
+        "pa_access",
+        session.access_token,
+        httponly=True,
+        secure=_secure_cookie(request),
+        samesite="lax",
+        path="/",
+        max_age=session.expires_in,
+    )
+    response.set_cookie(
+        "pa_refresh",
+        session.refresh_token,
+        httponly=True,
+        secure=_secure_cookie(request),
+        samesite="lax",
+        path="/",
+        max_age=2592000,
+    )
+    csrf = auth.csrf_token()
+    response.set_cookie(
+        "pa_csrf",
+        csrf,
+        httponly=False,
+        secure=_secure_cookie(request),
+        samesite="lax",
+        path="/",
+    )
+    return {"name": admin.name, "email": admin.email}
+
+
+@app.post(
+    "/api/platform-admin/logout",
+    dependencies=[Depends(require_platform_admin_csrf)],
+)
+def platform_admin_logout(request: Request, response: Response):
+    access_token = request.cookies.get("pa_access")
+    refresh_token = request.cookies.get("pa_refresh")
+    if access_token:
+        auth.logout(access_token, refresh_token)
+    _clear_platform_admin_cookies(response)
+    return {"ok": True}
+
+
+@app.get("/api/admin/registration-requests")
+def admin_registration_requests(
+    admin: PlatformAdmin = Depends(get_current_platform_admin),
+):
+    try:
+        return {"requests": registration.list_requests()}
+    except registration.RegistrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.post(
+    "/api/admin/registration-requests/{request_id}/approve",
+    dependencies=[Depends(require_platform_admin_csrf)],
+)
+def admin_approve_registration(
+    request_id: str,
+    admin: PlatformAdmin = Depends(get_current_platform_admin),
+):
+    redirect_to = os.getenv(
+        "SUPABASE_INVITE_REDIRECT_URL",
+        "",
+    ).strip()
+    parsed_redirect = urlparse(redirect_to)
+    production = (
+        os.getenv("ENVIRONMENT", "development").strip().lower() == "production"
+        or os.getenv("RENDER", "").strip().lower() == "true"
+    )
+    if (
+        not redirect_to
+        or parsed_redirect.scheme not in {"http", "https"}
+        or not parsed_redirect.netloc
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Invitation redirect URL is not configured.",
+        )
+    if production and (
+        parsed_redirect.scheme != "https"
+        or parsed_redirect.hostname in {"localhost", "127.0.0.1"}
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Production invitation redirect URL must use HTTPS.",
+        )
+    try:
+        result = registration.approve_request(
+            request_id,
+            admin.auth_user_id,
+            redirect_to,
+        )
+    except registration.RegistrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return {"request": result}
+
+
+@app.post(
+    "/api/admin/registration-requests/{request_id}/reject",
+    dependencies=[Depends(require_platform_admin_csrf)],
+)
+def admin_reject_registration(
+    request_id: str,
+    body: RejectRegistrationIn,
+    admin: PlatformAdmin = Depends(get_current_platform_admin),
+):
+    try:
+        result = registration.reject_request(
+            request_id,
+            admin.auth_user_id,
+            body.reason,
+        )
+    except registration.RegistrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    return {"request": result}
+
+
+@app.post(
+    "/api/auth/logout",
+    dependencies=[Depends(require_csrf)],
+)
+def auth_logout(request: Request, response: Response):
+    """Revoke the current Supabase session and clear browser cookies."""
+
+    access_token = request.cookies.get("ca_access")
+    refresh_token = request.cookies.get("ca_refresh")
+    if access_token:
+        auth.logout(access_token, refresh_token)
+    _clear_auth_cookies(response)
+    return {"ok": True}
 
 @app.get("/health")
 def health():
@@ -3422,12 +5140,350 @@ def health():
 
 
 # =============================================================================
+# DOCUMENT ENDPOINTS
+# =============================================================================
+
+async def _upload_one(
+    *,
+    file: UploadFile,
+    client_id: str,
+    category: str,
+    firm_id: str,
+    check_client: bool = True,
+):
+    client_id = client_id.strip()
+    category = category.strip()
+    if check_client:
+        access = document_service.client_access(client_id, firm_id)
+
+        if access == "unknown":
+            raise HTTPException(status_code=404, detail="Client not found.")
+        if access == "cross_firm":
+            raise HTTPException(
+                status_code=403,
+                detail="Client does not belong to the configured firm.",
+            )
+
+    content = await file.read(storage.MAX_FILE_SIZE + 1)
+    if len(content) > storage.MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="File exceeds the 10 MB size limit.",
+        )
+
+    try:
+        upload = storage.upload_document(
+            firm_id=firm_id,
+            client_id=client_id,
+            category=category,
+            filename=file.filename or "",
+            content=content,
+            content_type=file.content_type or "",
+        )
+    except storage.StorageError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    record = {
+        "firm_id": firm_id,
+        "client_id": client_id,
+        "category": category,
+        "original_filename": upload["filename"],
+        "storage_path": upload["storage_path"],
+        "bucket": upload["bucket"],
+        "content_type": upload["content_type"],
+        "size_bytes": upload["size_bytes"],
+    }
+
+    try:
+        return document_service.insert_document(record)
+    except document_service.DocumentServiceError as exc:
+        try:
+            storage.delete_document(upload["storage_path"])
+        except storage.StorageError as cleanup_exc:
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    "Metadata persistence failed and uploaded object "
+                    "cleanup also failed."
+                ),
+            ) from cleanup_exc
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to persist uploaded document metadata.",
+        ) from exc
+
+
+@app.post(
+    "/api/documents/upload",
+    status_code=201,
+    dependencies=[Depends(require_csrf)],
+)
+async def upload_document(
+    client_id: str = Form(...),
+    category: str = Form(...),
+    file: UploadFile = File(...),
+    staff: Staff = Depends(get_current_staff),
+):
+    """Preserve the existing single-file upload endpoint."""
+
+    return await _upload_one(
+        file=file,
+        client_id=client_id,
+        category=category,
+        firm_id=staff.firm_id,
+    )
+
+
+@app.post(
+    "/api/documents/upload/batch",
+    status_code=207,
+    dependencies=[Depends(require_csrf)],
+)
+async def upload_documents_batch(
+    client_id: str = Form(...),
+    category: str = Form(...),
+    files: list[UploadFile] = File(...),
+    staff: Staff = Depends(get_current_staff),
+):
+    """Upload each file independently and return per-file results."""
+
+    client_id = client_id.strip()
+    category = category.strip()
+    access = document_service.client_access(client_id, staff.firm_id)
+
+    if access == "unknown":
+        raise HTTPException(status_code=404, detail="Client not found.")
+    if access == "cross_firm":
+        raise HTTPException(
+            status_code=403,
+            detail="Client does not belong to the configured firm.",
+        )
+
+    results = []
+    for index, file in enumerate(files):
+        try:
+            document = await _upload_one(
+                file=file,
+                client_id=client_id,
+                category=category,
+                firm_id=staff.firm_id,
+                check_client=False,
+            )
+            results.append({
+                "index": index,
+                "filename": file.filename or "",
+                "success": True,
+                "document": document,
+            })
+        except HTTPException as exc:
+            results.append({
+                "index": index,
+                "filename": file.filename or "",
+                "success": False,
+                "error": exc.detail,
+            })
+
+    return {"results": results}
+
+
+@app.get("/api/documents")
+def list_documents(
+    client_id: str,
+    staff: Staff = Depends(get_current_staff),
+):
+    client_id = client_id.strip()
+    access = document_service.client_access(client_id, staff.firm_id)
+
+    if access == "unknown":
+        raise HTTPException(status_code=404, detail="Client not found.")
+    if access == "cross_firm":
+        raise HTTPException(
+            status_code=403,
+            detail="Client does not belong to the configured firm.",
+        )
+
+    try:
+        rows = document_service.list_documents(client_id, staff.firm_id)
+    except document_service.DocumentServiceError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to list uploaded documents.",
+        ) from exc
+
+    return {"documents": rows}
+
+
+def _safe_zip_filename(filename: str) -> str:
+    """Return a safe filename for ZIP entries."""
+
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", filename)
+    name = name.strip("._")
+    return name[:150] or "document"
+
+
+def _unique_zip_filename(
+    used_names: set[str],
+    filename: str,
+) -> str:
+    """Prevent ZIP duplicate names by adding a numeric suffix."""
+
+    safe_name = _safe_zip_filename(filename)
+    if safe_name not in used_names:
+        used_names.add(safe_name)
+        return safe_name
+
+    stem = safe_name.rsplit(".", 1)[0]
+    extension = (
+        "." + safe_name.rsplit(".", 1)[1]
+        if "." in safe_name
+        else ""
+    )
+    counter = 2
+    while True:
+        candidate = f"{stem}_{counter}{extension}"
+        if candidate not in used_names:
+            used_names.add(candidate)
+            return candidate
+        counter += 1
+
+
+@app.get("/api/documents/client/{client_id}/download-all")
+def download_all_documents(
+    client_id: str,
+    staff: Staff = Depends(get_current_staff),
+):
+    """Generate an in-memory ZIP for one configured-firm client."""
+
+    client_id = client_id.strip()
+    access = document_service.client_access(client_id, staff.firm_id)
+
+    if access == "unknown":
+        raise HTTPException(status_code=404, detail="Client not found.")
+    if access == "cross_firm":
+        raise HTTPException(
+            status_code=403,
+            detail="Client does not belong to the configured firm.",
+        )
+
+    try:
+        rows = document_service.list_documents(client_id, staff.firm_id)
+    except document_service.DocumentServiceError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve uploaded documents.",
+        ) from exc
+
+    if not rows:
+        raise HTTPException(
+            status_code=404,
+            detail="No uploaded documents found for this client.",
+        )
+
+    archive = io.BytesIO()
+    used_names = {
+        "ITR": set(),
+        "GST": set(),
+        "Other": set(),
+    }
+    included = 0
+    missing = 0
+
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for row in rows:
+            if (
+                row.get("firm_id") != staff.firm_id
+                or row.get("client_id") != client_id
+            ):
+                continue
+
+            category = row.get("category")
+            if category not in used_names:
+                category = "Other"
+
+            storage_path = row.get("storage_path")
+            if not isinstance(storage_path, str):
+                missing += 1
+                continue
+
+            try:
+                content = storage.download_document(storage_path)
+            except storage.StorageError:
+                missing += 1
+                continue
+
+            original_filename = row.get("original_filename")
+            if not isinstance(original_filename, str):
+                original_filename = storage_path.rsplit("/", 1)[-1]
+            filename = _unique_zip_filename(
+                used_names[category],
+                original_filename,
+            )
+            zip_file.writestr(f"{category}/{filename}", content)
+            included += 1
+
+    if included == 0:
+        detail = (
+            "No accessible uploaded documents found for this client."
+            if missing
+            else "No uploaded documents found for this client."
+        )
+        raise HTTPException(status_code=404, detail=detail)
+
+    archive.seek(0)
+    safe_client_id = re.sub(r"[^A-Za-z0-9_-]", "_", client_id)
+    filename = f"{safe_client_id}_Documents.zip"
+    return Response(
+        content=archive.getvalue(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )
+
+
+@app.get("/api/documents/{document_id}/download")
+def download_document(
+    document_id: str,
+    staff: Staff = Depends(get_current_staff),
+):
+    try:
+        row = document_service.get_document(document_id, staff.firm_id)
+    except document_service.DocumentServiceError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve uploaded document metadata.",
+        ) from exc
+
+    if (
+        row is None
+        or         row.get("firm_id") != staff.firm_id
+    ):
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    try:
+        download_url = storage.create_download_url(
+            row["storage_path"],
+            expires_in=300,
+        )
+    except (storage.StorageError, KeyError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to create secure download URL.",
+        ) from exc
+
+    return {"download_url": download_url}
+
+
+# =============================================================================
 # CHAT ENDPOINT
 # =============================================================================
 
-@app.post("/chat")
-def chat(body: ChatIn):
-    config = get_trace_config(body.thread_id)
+@app.post("/chat", dependencies=[Depends(require_csrf)])
+def chat(
+    body: ChatIn,
+    staff: Staff = Depends(get_current_staff),
+):
+    config = get_trace_config(body.thread_id, staff.firm_id)
 
     out = graph.invoke(
         {"messages": [HumanMessage(content=body.message)]},
@@ -3444,9 +5500,12 @@ def chat(body: ChatIn):
 # HUMAN APPROVAL ENDPOINT
 # =============================================================================
 
-@app.post("/approve")
-def approve(body: ApproveIn):
-    config = get_trace_config(body.thread_id)
+@app.post("/approve", dependencies=[Depends(require_csrf)])
+def approve(
+    body: ApproveIn,
+    staff: Staff = Depends(get_current_staff),
+):
+    config = get_trace_config(body.thread_id, staff.firm_id)
 
     if not body.approve:
         state = graph.get_state(config)
